@@ -48,6 +48,7 @@
       };
 
       devShells.${system}.default = pkgs.mkShell {
+        buildInputs = [ pkgs.just ];
         shellHook = ''
           if [ -f .env ]; then
             set -a

@@ -14,6 +14,14 @@ lives in its own subdirectory.
 
 See each game's README for install details and env vars.
 
+## Convenience commands
+
+A `justfile` wraps the common commands - run `just` for the list
+(`dao`, `rct2`, `rct3` to launch each game). It loads `.env`
+automatically, so env vars from `.env.example` apply whether or not
+you're inside `nix develop`/direnv. Requires [`just`](https://github.com/casey/just)
+on `$PATH`, or `nix develop` (it's included there).
+
 ## Adding a new game
 
 1. Create a subdirectory with a `package.nix` (`callPackage`-style,

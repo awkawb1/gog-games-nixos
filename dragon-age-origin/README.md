@@ -15,6 +15,7 @@ Run from the repo root (this game is one package in the repo's single flake):
 
 ```
 nix run .#dragon-age-origins
+# or: just dao
 ```
 
 The first run checks whether `lgogdownloader` has a GOG session; if not, it
@@ -40,7 +41,8 @@ DAO_INSTALLER_DIR=/path/to/installer/files nix run .#dragon-age-origins
 These are read as plain environment variables - copy the repo root's
 `.env.example` to `.env` (at the repo root) and `source .env` before
 `nix run` for them to apply, or set up [direnv](https://direnv.net/) so
-they load automatically on `cd`:
+they load automatically on `cd`. If you're using `just dao` instead, it
+loads `.env` automatically either way - see the root README.
 
 ```
 nix-shell -p direnv --run 'direnv allow'   # one-time, or install direnv any other way
