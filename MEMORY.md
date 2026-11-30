@@ -35,16 +35,24 @@ learned or resolved; prune entries once they're no longer relevant.
   work since DAO's engine reads `Addins/` manifests directly regardless
   of entry point (standard community Wine workaround, not just a guess
   for this repo).
+- **RCT3 hangs at "Collecting Resources"**: the original 2004 engine has
+  a resource-loading thread-pool race that locks up on systems with more
+  than ~2 logical cores - a bug in the game itself, not Wine, that
+  affects native Windows on modern multi-core machines too. Worked
+  around with `taskset -c 0,1` in `winAppRun`, the Linux equivalent of
+  Windows' "Set Affinity" workaround. If it still hangs, try narrowing
+  to a single core (`taskset -c 0`).
 
 ## Open / unverified
 
 - **RCT3 executable name**: assumed `RCT3plus.exe` (falls back to
   `RCT3.exe`), based on general knowledge that Complete Edition bundles
-  both expansions. Not confirmed against a real install - gogdb.org's
-  build manifest for product 1207659032 only covers asset depots (no
-  `.exe` anywhere in them), because this GOG build ships as a classic
-  monolithic Inno Setup installer rather than Galaxy depot content, so
-  it couldn't be verified that way either.
+  both expansions. Confirmed working enough to boot to a loading screen
+  on a real install (which of the two wasn't checked) - gogdb.org's
+  build manifest for product 1207659032 couldn't verify this directly
+  (only covers asset depots, no `.exe` anywhere in them, since this GOG
+  build ships as a classic monolithic Inno Setup installer rather than
+  Galaxy depot content), so this had to wait on an actual run.
 - **RCT3 save/settings location**: not wired up at all yet (no
   `fileMap`). Need to find where RCT3 actually writes saves after a
   real run and add persistence - see "Known gaps" in

@@ -140,7 +140,15 @@ erosanixLib.mkWindowsAppNoCC rec {
     export DXVK_FRAME_RATE=60
 
     cd "$(dirname "$gameExe")"
-    $WINE "$(basename "$gameExe")" "$ARGS"
+
+    # RCT3's engine has a resource-loading thread-pool race that hangs
+    # (often stuck on "Collecting Resources" at some percentage) on
+    # systems with more than ~2 logical cores - a known bug in the
+    # original 2004 game itself, not Wine, that still affects native
+    # Windows on modern multi-core machines. Restricting it to 2 cores
+    # (the Linux equivalent of Windows' "Set Affinity" workaround) avoids
+    # triggering it.
+    taskset -c 0,1 $WINE "$(basename "$gameExe")" "$ARGS"
   '';
 
   # DXVK; a safe, widely-recommended win for this DX9 game and also what

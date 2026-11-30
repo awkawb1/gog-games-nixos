@@ -47,6 +47,13 @@ empty/all-commented-out one) - see the root README.
 
 ## Notes
 
+- Restricted to 2 CPU cores via `taskset` - RCT3's engine has a
+  resource-loading race that hangs (often stuck on "Collecting
+  Resources" at some percentage) on systems with more cores than it
+  expects. This is a bug in the original 2004 game itself, not Wine -
+  it affects native Windows on modern multi-core machines too. If you
+  still see this hang, it's likely the same bug showing up at a
+  different stage; try narrowing further with `taskset -c 0`.
 - If a run gets killed or crashes mid-install/mid-run, its wine
   processes and FUSE mount can be left running in the background. Run
   `just cleanup` (or `scripts/cleanup-failed-runs.sh` at the repo root)
@@ -69,8 +76,9 @@ depot-based game, so gogdb couldn't settle the two gaps below:
 
 - **Executable name**: assumes the installed game exe is `RCT3plus.exe`
   (the combined-expansions build, since Complete Edition bundles both),
-  falling back to `RCT3.exe` if not found. Not confirmed against a real
-  GOG install.
+  falling back to `RCT3.exe` if not found. Confirmed working enough to
+  boot to a loading screen on a real install, though which of the two
+  it found wasn't checked.
 - **Save persistence**: not wired up. `dragon-age-origin` uses `fileMap`
   to persist saves outside the ephemeral Wine bottle, but that needs a
   static path and the real one (where RCT3 actually writes saves/settings)
