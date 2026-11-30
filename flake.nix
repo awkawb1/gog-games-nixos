@@ -24,7 +24,10 @@
         dragon-age-origins = pkgs.callPackage ./dragon-age-origin/package.nix {
           inherit erosanixLib;
         };
-        rollercoaster-tycoon-2 = pkgs.callPackage ./rollercoaster-tycoon-2/package.nix { };
+        rollercoaster-tycoon-2 = pkgs.callPackage ./rollercoaster-tycoon/rct2/package.nix { };
+        rollercoaster-tycoon-3 = pkgs.callPackage ./rollercoaster-tycoon/rct3/package.nix {
+          inherit erosanixLib;
+        };
         default = self.packages.${system}.dragon-age-origins;
       };
 
@@ -36,6 +39,10 @@
         rollercoaster-tycoon-2 = {
           type = "app";
           program = "${self.packages.${system}.rollercoaster-tycoon-2}/bin/openrct2";
+        };
+        rollercoaster-tycoon-3 = {
+          type = "app";
+          program = "${self.packages.${system}.rollercoaster-tycoon-3}/bin/rollercoaster-tycoon-3";
         };
         default = self.apps.${system}.dragon-age-origins;
       };

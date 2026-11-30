@@ -1,0 +1,70 @@
+# RollerCoaster Tycoon 3: Complete Edition (GOG) on NixOS
+
+Runs RCT3 (base game + Soaked! + Wild!) through Wine, using erosanix's
+`mkWindowsAppNoCC`, the same pattern as `dragon-age-origin`.
+
+**Status: unverified.** This package was written from community Wine
+install scripts for this engine, not from a real install - see "Known
+gaps" below before relying on it.
+
+## Usage
+
+The GOG installer is DRM-free but not redistributable, so it isn't
+fetched or installed during `nix build` - it's downloaded with
+`lgogdownloader` the first time you run it. Run from the repo root
+(this game is one package in the repo's single flake):
+
+```
+nix run .#rollercoaster-tycoon-3
+```
+
+The first run checks whether `lgogdownloader` has a GOG session; if not,
+it logs in first. It then downloads the installer, installs it under
+Wine, and launches the game. Subsequent runs reuse the cached Wine
+install and just launch it.
+
+Login defaults to lgogdownloader's CLI prompt, which can hit a CAPTCHA.
+To log in via your system browser instead:
+
+```
+GOG_LOGIN_METHOD=browser nix run .#rollercoaster-tycoon-3
+```
+
+If you already have the installer file from a prior manual download
+(`setup_rollercoaster_tycoon_3*.exe`), point the install at it instead of
+fetching again:
+
+```
+RCT3_INSTALLER_DIR=/path/to/installer/file nix run .#rollercoaster-tycoon-3
+```
+
+These are read as plain environment variables - copy the repo root's
+`.env.example` to `.env` and `source .env` before `nix run` for them to
+apply, or set up [direnv](https://direnv.net/) (see the repo root README).
+
+## Known gaps
+
+GOG product id 1207659032. Its gogdb.org build manifest confirms the
+install root is `GOG Games/RollerCoaster Tycoon 3 Complete Edition` (now
+hardcoded in `package.nix`), but that manifest only covers asset depots -
+no `.exe` or user-data folder shows up anywhere in it. This build ships
+as a classic monolithic Inno Setup installer rather than a Galaxy
+depot-based game, so gogdb couldn't settle the two gaps below:
+
+- **Executable name**: assumes the installed game exe is `RCT3plus.exe`
+  (the combined-expansions build, since Complete Edition bundles both),
+  falling back to `RCT3.exe` if not found. Not confirmed against a real
+  GOG install.
+- **Save persistence**: not wired up. `dragon-age-origin` uses `fileMap`
+  to persist saves outside the ephemeral Wine bottle, but that needs a
+  static path and the real one (where RCT3 actually writes saves/settings)
+  isn't confirmed yet. Until this is fixed, saves are lost when the game
+  exits. After a first real run, find where saves land and this can be
+  added.
+- **`winetricks quartz`** (DirectShow, for intro videos/cutscenes) and
+  **`DXVK_FRAME_RATE=60`** (this engine's simulation speed is tied to
+  frame rate and runs too fast uncapped on modern GPUs) are both taken
+  from community Wine install scripts for RCT3, not tested here.
+
+If you hit install or runtime issues, they're likely one of the above -
+worth checking first before filing anything upstream.
