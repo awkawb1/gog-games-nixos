@@ -79,3 +79,7 @@ Wine bottle itself is torn down after each run.
   `rm -rf ~/.cache/mkWindowsApp`.
 - Garbage-collecting the cached Wine layers:
   `nix run github:emmanuelrosa/erosanix#mkwindows-tools`.
+- If a run gets killed or crashes mid-install/mid-run, its wine
+  processes and FUSE mount can be left running in the background. Run
+  `just cleanup` (or `scripts/cleanup-failed-runs.sh` at the repo root)
+  to find and tear down anything orphaned.

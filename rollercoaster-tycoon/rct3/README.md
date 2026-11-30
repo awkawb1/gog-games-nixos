@@ -47,6 +47,10 @@ either way.
 
 ## Notes
 
+- If a run gets killed or crashes mid-install/mid-run, its wine
+  processes and FUSE mount can be left running in the background. Run
+  `just cleanup` (or `scripts/cleanup-failed-runs.sh` at the repo root)
+  to find and tear down anything orphaned.
 - DXVK is **on** by default - `package.nix` takes a `useVulkan`
   argument (default `true`), wired to `enableVulkan`. To fall back to
   Wine's built-in `wined3d` (OpenGL translation) instead, edit

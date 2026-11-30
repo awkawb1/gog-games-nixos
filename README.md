@@ -17,10 +17,19 @@ See each game's README for install details and env vars.
 ## Convenience commands
 
 A `justfile` wraps the common commands - run `just` for the list
-(`dao`, `rct2`, `rct3` to launch each game). It loads `.env`
+(`dao`, `rct2`, `rct3` to launch each game, `cleanup` to clean up
+orphaned wine/unionfs state from interrupted runs). It loads `.env`
 automatically, so env vars from `.env.example` apply whether or not
 you're inside `nix develop`/direnv. Requires [`just`](https://github.com/casey/just)
 on `$PATH`, or `nix develop` (it's included there).
+
+Wine-based games (`dragon-age-origins`, `rollercoaster-tycoon-3`) use
+erosanix's `mkWindowsAppNoCC`, which caches installs outside the Nix
+store under `~/.cache/mkWindowsApp`. If a run gets killed or crashes
+mid-install, its wine processes and FUSE mount can be left running;
+`just cleanup` (or `scripts/cleanup-failed-runs.sh` directly) finds and
+tears down anything orphaned (no live parent process) without touching
+runs still in progress.
 
 ## Adding a new game
 
