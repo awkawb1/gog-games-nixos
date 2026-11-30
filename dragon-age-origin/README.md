@@ -61,6 +61,12 @@ Wine bottle itself is torn down after each run.
   the same `dragon_age_origins` product).
 - `winetricks physx` is installed automatically - the game needs the
   legacy PhysX runtime.
+- This runs `bin_ship/DAOrigins.exe` directly, not the top-level
+  `DAOriginsLauncher.exe` - the launcher is a known-buggy GUI under Wine
+  (it can hang on exit, spinning a wine `mmdevapi` audio thread at ~100%
+  CPU indefinitely) and also runs `DAUpdater.exe`, which phones home for
+  patches. Run `bin_ship/DAOriginsConfig.exe` separately if you need to
+  change graphics settings the launcher would otherwise expose.
 - DXVK is enabled by default (`enableVulkan = true` in `package.nix`). Set it
   to `false` to fall back to Wine's built-in OpenGL translation.
 - To nuke a broken install and reinstall from scratch:

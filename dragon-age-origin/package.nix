@@ -114,9 +114,14 @@ erosanixLib.mkWindowsAppNoCC rec {
     winetricks -q physx
   '';
 
+  # Launches the real game binary directly, skipping DAOriginsLauncher.exe
+  # (the top-level launcher) - a known-buggy GUI under Wine that also
+  # pulls in DAUpdater.exe (phones home for patches). Run
+  # bin_ship/DAOriginsConfig.exe separately if you need to change
+  # graphics settings the launcher would otherwise expose.
   winAppRun = ''
-    cd "$WINEPREFIX/drive_c/${installDir}"
-    $WINE DAOriginsLauncher.exe "$ARGS"
+    cd "$WINEPREFIX/drive_c/${installDir}/bin_ship"
+    $WINE DAOrigins.exe "$ARGS"
   '';
 
   # DXVK; the Lutris community install doesn't use it, but it's a safe,
