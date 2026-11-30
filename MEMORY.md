@@ -53,6 +53,22 @@ learned or resolved; prune entries once they're no longer relevant.
   `rollercoaster-tycoon-3` to completion and reporting back what's
   there.
 
+## Workflow conventions
+
+- **Always split commits into smaller logical ones** - one bug fix, one
+  feature, one new tool, one doc file per commit, not everything
+  accumulated in a session bundled together. When a single file has
+  multiple interleaved concerns in nearby lines, reconstruct the
+  intermediate state by editing forward from the last commit one
+  concern at a time rather than committing it all at once.
+- **Always keep README.md files updated alongside code changes** -
+  every `package.nix`/script/justfile change that alters user-visible
+  behavior (a new env var, a changed default, a new command, a new
+  failure mode and its fix) should update the relevant README(s) - the
+  game's own, the parent-folder README if one exists, and the root
+  README if it affects shared conventions - in the same pass, not as a
+  separate follow-up.
+
 ## Design decisions worth remembering
 
 - All three games download via `lgogdownloader` by default now (not
