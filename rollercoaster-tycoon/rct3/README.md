@@ -42,8 +42,8 @@ RCT3_INSTALLER_DIR=/path/to/installer/file nix run .#rollercoaster-tycoon-3
 These are read as plain environment variables - copy the repo root's
 `.env.example` to `.env` and `source .env` before `nix run` for them to
 apply, or set up [direnv](https://direnv.net/) (see the repo root README).
-If you're using `just rct3` instead, it loads `.env` automatically
-either way.
+If you're using `just rct3` instead, a `.env` file is required (even an
+empty/all-commented-out one) - see the root README.
 
 ## Notes
 

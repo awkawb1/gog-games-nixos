@@ -26,8 +26,11 @@ Wine/installer behavior, not Nix logic, and won't show up from syntax
 checking alone.
 
 `just` auto-loads `.env` (via `set dotenv-load`) regardless of whether
-direnv or `nix develop`'s shellHook already did. `nix develop` provides
-`just` on `$PATH` even if it isn't installed system-wide.
+direnv or `nix develop`'s shellHook already did - and (via `set
+dotenv-required`) refuses to run anything, including `just` with no
+args, if `.env` doesn't exist. `nix develop` provides `just` on `$PATH`
+even if it isn't installed system-wide. Also `set quiet`, so recipes
+don't echo their command lines before running.
 
 ## Architecture
 

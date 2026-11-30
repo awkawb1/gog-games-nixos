@@ -1,4 +1,6 @@
 set dotenv-load
+set dotenv-required
+set quiet
 
 [private]
 default:

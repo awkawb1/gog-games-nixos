@@ -40,8 +40,8 @@ RCT2_INSTALLER_DIR=/path/to/installer/files nix run .#rollercoaster-tycoon-2
 These are read as plain environment variables - copy the repo root's
 `.env.example` to `.env` and `source .env` before `nix run` for them to
 apply, or set up [direnv](https://direnv.net/) (see the repo root README).
-If you're using `just rct2` instead, it loads `.env` automatically
-either way.
+If you're using `just rct2` instead, a `.env` file is required (even an
+empty/all-commented-out one) - see the root README.
 
 To force a re-extract (e.g. after a GOG update), remove
 `$HOME/.cache/rct2-data`.

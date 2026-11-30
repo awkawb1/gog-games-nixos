@@ -20,10 +20,13 @@ what's shared between the two RCT games.
 
 A `justfile` wraps the common commands - run `just` for the list
 (`dao`, `rct2`, `rct3` to launch each game, `cleanup` to clean up
-orphaned wine/unionfs state from interrupted runs). It loads `.env`
-automatically, so env vars from `.env.example` apply whether or not
-you're inside `nix develop`/direnv. Requires [`just`](https://github.com/casey/just)
-on `$PATH`, or `nix develop` (it's included there).
+orphaned wine/unionfs state from interrupted runs). It requires a
+`.env` file to exist (copy `.env.example` to `.env`, even if you leave
+everything commented out) and loads it automatically - every `just`
+command, including bare `just`/`just cleanup`, errors out with
+"dotenv file not found" otherwise. Requires
+[`just`](https://github.com/casey/just) on `$PATH`, or `nix develop`
+(it's included there).
 
 Wine-based games (`dragon-age-origins`, `rollercoaster-tycoon-3`) use
 erosanix's `mkWindowsAppNoCC`, which caches installs outside the Nix
