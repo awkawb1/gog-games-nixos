@@ -4,6 +4,7 @@
   wineWow64Packages,
   lgogdownloader,
   xdg-utils,
+  useVulkan ? true,
 }:
 let
   # GOG's product slug for "RollerCoaster Tycoon 3: Complete Edition"
@@ -144,7 +145,7 @@ erosanixLib.mkWindowsAppNoCC rec {
 
   # DXVK; a safe, widely-recommended win for this DX9 game and also what
   # DXVK_FRAME_RATE above relies on. Flip to false for wined3d.
-  enableVulkan = true;
+  enableVulkan = useVulkan;
 
   # NOT YET WIRED UP: unlike dragon-age-origin's fileMap, there's no save
   # persistence here yet - erosanix's fileMap needs a static drive_c path,

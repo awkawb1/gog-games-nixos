@@ -67,8 +67,12 @@ Wine bottle itself is torn down after each run.
   CPU indefinitely) and also runs `DAUpdater.exe`, which phones home for
   patches. Run `bin_ship/DAOriginsConfig.exe` separately if you need to
   change graphics settings the launcher would otherwise expose.
-- DXVK is enabled by default (`enableVulkan = true` in `package.nix`). Set it
-  to `false` to fall back to Wine's built-in OpenGL translation.
+- DXVK is **on** by default - `package.nix` takes a `useVulkan`
+  argument (default `true`), wired to `enableVulkan`. To fall back to
+  Wine's built-in `wined3d` (OpenGL translation) instead, edit
+  `flake.nix`'s `callPackage` call for `dragon-age-origins` to add
+  `useVulkan = false;` (it isn't passed through there currently, so the
+  package's own default applies).
 - To nuke a broken install and reinstall from scratch:
   `rm -rf ~/.cache/mkWindowsApp`.
 - Garbage-collecting the cached Wine layers:

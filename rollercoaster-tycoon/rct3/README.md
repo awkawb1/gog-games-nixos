@@ -42,6 +42,15 @@ These are read as plain environment variables - copy the repo root's
 `.env.example` to `.env` and `source .env` before `nix run` for them to
 apply, or set up [direnv](https://direnv.net/) (see the repo root README).
 
+## Notes
+
+- DXVK is **on** by default - `package.nix` takes a `useVulkan`
+  argument (default `true`), wired to `enableVulkan`. To fall back to
+  Wine's built-in `wined3d` (OpenGL translation) instead, edit
+  `flake.nix`'s `callPackage` call for `rollercoaster-tycoon-3` to add
+  `useVulkan = false;` (it isn't passed through there currently, so the
+  package's own default applies).
+
 ## Known gaps
 
 GOG product id 1207659032. Its gogdb.org build manifest confirms the
