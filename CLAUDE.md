@@ -1,0 +1,86 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+See `MEMORY.md` for working notes - known bugs, open/unverified items,
+and design decisions that are more volatile than this file. Check it
+before investigating something that touches Wine/installer behavior,
+and update it as things are learned or resolved.
+
+## Commands
+
+```
+just                      # list available recipes
+just dao                  # nix run .#dragon-age-origins
+just rct2                 # nix run .#rollercoaster-tycoon-2
+just rct3                 # nix run .#rollercoaster-tycoon-3
+just cleanup [-n]          # tear down orphaned wine/unionfs state; -n for dry-run
+nix run .#<attr>          # same as above, without just
+nix-instantiate --parse <file>.nix  # syntax-check a .nix file (fast, no build)
+```
+
+There is no test suite. The practical way to validate a change to a
+game's `package.nix` is to actually run it (`just <game>` / `nix run
+.#<attr>`) and watch the install/launch succeed - most bugs here are
+Wine/installer behavior, not Nix logic, and won't show up from syntax
+checking alone.
+
+`just` auto-loads `.env` (via `set dotenv-load`) regardless of whether
+direnv or `nix develop`'s shellHook already did. `nix develop` provides
+`just` on `$PATH` even if it isn't installed system-wide.
+
+## Architecture
+
+One flake (`flake.nix`) at the repo root exposes every game as a
+`packages.${system}.<name>` / `apps.${system}.<name>` pair. Each game's
+install/run logic lives in its own `package.nix` under a subdirectory
+(`dragon-age-origin/`, or grouped under a series parent like
+`rollercoaster-tycoon/{rct2,rct3}/`), `callPackage`-style. `flake.nix` is
+the only place that wires a game's package to its attribute name and
+`bin/` entry point - check it when adding or renaming a game.
+
+GOG installer files (`.exe`/`.bin`) are never fetched during `nix
+build` - GOG downloads need an authenticated session, which doesn't fit
+the Nix build sandbox. Instead, each package defers to **first run**:
+
+- **Wine-based games** (`dragon-age-origins`, `rollercoaster-tycoon-3`)
+  use erosanix's `erosanixLib.mkWindowsAppNoCC`. Its `winAppInstall`
+  script runs once (outside the sandbox, with network access) to
+  download via `lgogdownloader` and install under Wine; `winAppRun`
+  launches the actual game binary on every run. Both scripts are plain
+  bash embedded in `package.nix` - installed files are cached outside
+  the Nix store under `~/.cache/mkWindowsApp` (keyed by content hash),
+  so they persist across rebuilds and `nix store gc`, and reused on
+  subsequent runs without re-downloading.
+- **`rollercoaster-tycoon-2`** has no Wine involved: it's a thin
+  `writeShellScriptBin` wrapper around the stock binary-cached
+  `openrct2` package. The wrapper downloads the GOG installer with
+  `lgogdownloader` on first run and extracts it with `innoextract` into
+  `~/.cache/rct2-data`, then execs `openrct2 --rct2-data-path=...`.
+  OpenRCT2 is a full reimplementation that only reads extracted asset
+  files - it never runs the original Windows `.exe`, so (unlike RCT3)
+  there's no executable-name ambiguity to worry about.
+
+Every game follows the same env-var convention for GOG auth and
+sideloading, documented in the root `.env.example`:
+- `GOG_LOGIN_METHOD=cli|browser` - picks `lgogdownloader`'s login flow.
+- `<GAME>_INSTALLER_DIR=/path` - skip `lgogdownloader` entirely and
+  install from files already downloaded.
+
+When adding a new game, match this convention rather than inventing a
+new one, and update `flake.nix`, the root `README.md` table, and the
+game's own `README.md` together (see "Adding a new game" in the root
+README for the checklist).
+
+### Wine layer caching gotcha
+
+`mkWindowsAppNoCC` builds/caches wine prefix "layers" under
+`~/.cache/mkWindowsApp/<hash>[.incomplete]`, mounted via `unionfs` FUSE
+mounts under `/tmp/`. If a `nix run`/`nix build` for a Wine-based game is
+killed or crashes mid-install or mid-run, the underlying wine processes
+and FUSE mount can be orphaned (reparented to init, `ppid=1`) instead of
+cleaned up, along with a stale `.incomplete` cache layer and a
+`mkdir`-based lock dir under `/tmp/*.lock`. `scripts/cleanup-failed-runs.sh`
+(via `just cleanup`) finds and tears down exactly that state - anything
+whose owning process still has a live parent is left alone, so it's safe
+to run even while another install is genuinely in progress.
