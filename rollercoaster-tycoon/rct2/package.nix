@@ -86,7 +86,7 @@ writeShellScriptBin "openrct2" ''
 
     rm -rf "$DATA_DIR"
     mkdir -p "$DATA_DIR"
-    ${innoextract}/bin/innoextract -d "$DATA_DIR" "$installer"
+    ${innoextract}/bin/innoextract --progress -d "$DATA_DIR" "$installer"
   fi
 
   exec ${openrct2}/bin/openrct2 --rct2-data-path="$DATA_DIR" "$@"

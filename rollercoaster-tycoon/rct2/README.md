@@ -18,8 +18,8 @@ nix run .#rollercoaster-tycoon-2
 
 The first run checks whether `lgogdownloader` has a GOG session; if not,
 it logs in first. It then downloads the installer, extracts it with
-`innoextract` into `$HOME/.cache/rct2-data`, and launches the game.
-Subsequent runs reuse that extracted copy.
+`innoextract` (with a progress bar) into `$HOME/.cache/rct2-data`, and
+launches the game. Subsequent runs reuse that extracted copy.
 
 Login defaults to lgogdownloader's CLI prompt, which can hit a CAPTCHA.
 To log in via your system browser instead:
