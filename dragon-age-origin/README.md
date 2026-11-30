@@ -1,0 +1,69 @@
+# Dragon Age: Origins - Ultimate Edition (GOG) on NixOS
+
+A Nix flake that runs the GOG, DRM-free build of Dragon Age: Origins -
+Ultimate Edition through Wine. The game's files are **not** vendored or
+fetched during `nix build` - GOG downloads require an authenticated
+session, which doesn't fit in the Nix build sandbox. Instead, the game is
+downloaded and installed with `lgogdownloader` the first time you actually
+run it, and that install is cached outside the Nix store (in
+`$HOME/.cache/mkWindowsApp`) so it persists across rebuilds and garbage
+collections.
+
+## Usage
+
+Run from the repo root (this game is one package in the repo's single flake):
+
+```
+nix run .#dragon-age-origins
+```
+
+The first run checks whether `lgogdownloader` has a GOG session; if not, it
+logs in first. It then downloads the installer, installs it under Wine,
+and launches the game. Subsequent runs reuse the cached Wine install and
+just launch it.
+
+Login defaults to lgogdownloader's CLI prompt, which can hit a CAPTCHA.
+To log in via your system browser instead (opened with `xdg-open`):
+
+```
+GOG_LOGIN_METHOD=browser nix run .#dragon-age-origins
+```
+
+If you already have the installer files from a prior manual download
+(the `setup_dragon_age_origins*.exe` plus its `.bin` parts, all in one
+directory), point the install at them instead of fetching again:
+
+```
+DAO_INSTALLER_DIR=/path/to/installer/files nix run .#dragon-age-origins
+```
+
+These are read as plain environment variables - copy the repo root's
+`.env.example` to `.env` (at the repo root) and `source .env` before
+`nix run` for them to apply, or set up [direnv](https://direnv.net/) so
+they load automatically on `cd`:
+
+```
+nix-shell -p direnv --run 'direnv allow'   # one-time, or install direnv any other way
+```
+
+An `.envrc` with `dotenv` is already at the repo root - once direnv is
+hooked into your shell (`eval "$(direnv hook zsh)"` in `.zshrc`, or the
+bash/fish equivalent) and you've run `direnv allow` once, `.env` loads
+automatically every time you `cd` into the repo.
+
+Save games and settings are symlinked to
+`~/.local/share/dragon-age-origins/saves` so they survive even though the
+Wine bottle itself is torn down after each run.
+
+## Notes
+
+- Requires owning the game on GOG (Ultimate Edition unlocks the DLC under
+  the same `dragon_age_origins` product).
+- `winetricks physx` is installed automatically - the game needs the
+  legacy PhysX runtime.
+- DXVK is enabled by default (`enableVulkan = true` in `package.nix`). Set it
+  to `false` to fall back to Wine's built-in OpenGL translation.
+- To nuke a broken install and reinstall from scratch:
+  `rm -rf ~/.cache/mkWindowsApp`.
+- Garbage-collecting the cached Wine layers:
+  `nix run github:emmanuelrosa/erosanix#mkwindows-tools`.

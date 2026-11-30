@@ -1,0 +1,9 @@
+.env
+.direnv/
+result
+
+# GOG installer files - never commit these, they're not redistributable.
+# Keep them outside the repo (e.g. ~/Downloads/gog-installers/) and feed
+# paths to the relevant game's env vars / nix-store --add-fixed instead.
+*.exe
+*.bin
