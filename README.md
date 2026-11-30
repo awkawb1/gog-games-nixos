@@ -12,7 +12,9 @@ lives in its own subdirectory.
 | [RollerCoaster Tycoon 2: Triple Thrill Pack](rollercoaster-tycoon/rct2/README.md) | `rollercoaster-tycoon-2` | `nix run .#rollercoaster-tycoon-2` |
 | [RollerCoaster Tycoon 3: Complete Edition](rollercoaster-tycoon/rct3/README.md) | `rollercoaster-tycoon-3` | `nix run .#rollercoaster-tycoon-3` |
 
-See each game's README for install details and env vars.
+See each game's README for install details and env vars, or
+[rollercoaster-tycoon/README.md](rollercoaster-tycoon/README.md) for
+what's shared between the two RCT games.
 
 ## Convenience commands
 
