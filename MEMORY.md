@@ -1,0 +1,76 @@
+# memory.md
+
+Working notes for this repo - decisions, known bugs, and open
+questions that don't belong in `CLAUDE.md` (stable architecture) or a
+game's own `README.md` (user-facing usage). Update this as things are
+learned or resolved; prune entries once they're no longer relevant.
+
+## GOG product IDs
+
+- Dragon Age: Origins - Ultimate Edition: gamename `dragon_age_origins`
+- RollerCoaster Tycoon 2: Triple Thrill Pack: product id `1207658957`,
+  gamename `rollercoaster_tycoon_2` (NOT `..._triple_thrill_pack` -
+  that suffix only appears in the installer filename, confirmed via
+  `lgogdownloader --list=details`)
+- RollerCoaster Tycoon 3: Complete Edition: product id `1207659032`,
+  gamename `rollercoaster_tycoon_3`
+
+## Known bugs fixed
+
+- **RCT2 wrong gamename**: `package.nix` originally used
+  `rollercoaster_tycoon_2_triple_thrill_pack` as the lgogdownloader
+  gamename - wrong, caused download failures. Fixed to
+  `rollercoaster_tycoon_2`.
+- **DAOriginsLauncher.exe hangs on exit**: clicking Exit in the GUI
+  launcher leaves `DAOriginsLauncher.exe` running at ~100% CPU
+  indefinitely. Root cause: a Wine `mmdevapi` MIDI-device-notification
+  thread (spun up alongside a `quartz`/DirectShow audio or video graph)
+  doesn't get torn down when the window closes - a Wine bug, not
+  something fixable from `package.nix`. `winetricks quartz` would NOT
+  fix this (quartz re-registers DirectShow filters for playback
+  correctness; the hang is in the lower-level `mmdevapi` code path).
+  Worked around by skipping the launcher entirely: `winAppRun` now
+  execs `bin_ship/DAOrigins.exe` directly, which also skips
+  `DAUpdater.exe`'s phone-home check. DLC/addins are still expected to
+  work since DAO's engine reads `Addins/` manifests directly regardless
+  of entry point (standard community Wine workaround, not just a guess
+  for this repo).
+
+## Open / unverified
+
+- **RCT3 executable name**: assumed `RCT3plus.exe` (falls back to
+  `RCT3.exe`), based on general knowledge that Complete Edition bundles
+  both expansions. Not confirmed against a real install - gogdb.org's
+  build manifest for product 1207659032 only covers asset depots (no
+  `.exe` anywhere in them), because this GOG build ships as a classic
+  monolithic Inno Setup installer rather than Galaxy depot content, so
+  it couldn't be verified that way either.
+- **RCT3 save/settings location**: not wired up at all yet (no
+  `fileMap`). Need to find where RCT3 actually writes saves after a
+  real run and add persistence - see "Known gaps" in
+  `rollercoaster-tycoon/rct3/README.md`.
+- Neither gap can be resolved without someone actually running
+  `rollercoaster-tycoon-3` to completion and reporting back what's
+  there.
+
+## Design decisions worth remembering
+
+- All three games download via `lgogdownloader` by default now (not
+  `requireFile`/`nix-store --add-fixed`, which RCT2 originally used) -
+  consistent `<GAME>_INSTALLER_DIR` sideload env var across all of
+  them, see `.env.example`.
+- RCT2/RCT3 downloads use `lgogdownloader --download --game <slug>
+  --include basegame_installers`, not explicit `--download-file`
+  fileids - avoids needing to know/guess exact fileids, and
+  `basegame_installers` already excludes DLC/extras/patches/langpacks.
+  DAO still uses explicit fileids (`en1installer0..6`) because
+  `--download --game` would also pull GOG's separate ~19GB "(Classic)"
+  build of the same product.
+- Inno Setup installers (DAO, RCT3) run with `/SP- /SUPPRESSMSGBOXES
+  /VERYSILENT` - the first two alone still flash the installer GUI;
+  `/VERYSILENT` is what actually suppresses it while keeping the real
+  installer logic (registry writes etc.) intact. Don't switch these to
+  `innoextract` (like RCT2 does) - that only unpacks files, skipping
+  any `[Registry]`/`[Run]` script logic the installer might depend on;
+  safe for RCT2 only because OpenRCT2 never touches Windows registry
+  state.
