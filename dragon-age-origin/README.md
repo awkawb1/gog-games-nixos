@@ -18,9 +18,9 @@ nix run .#dragon-age-origins
 ```
 
 The first run checks whether `lgogdownloader` has a GOG session; if not, it
-logs in first. It then downloads the installer, installs it under Wine,
-and launches the game. Subsequent runs reuse the cached Wine install and
-just launch it.
+logs in first. It then downloads the installer, installs it under Wine
+(silently - no installer window shown), and launches the game. Subsequent
+runs reuse the cached Wine install and just launch it.
 
 Login defaults to lgogdownloader's CLI prompt, which can hit a CAPTCHA.
 To log in via your system browser instead (opened with `xdg-open`):

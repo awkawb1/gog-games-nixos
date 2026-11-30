@@ -103,7 +103,7 @@ erosanixLib.mkWindowsAppNoCC rec {
         fi
       fi
 
-      $WINE "$installer" /SP- /SUPPRESSMSGBOXES
+      $WINE "$installer" /SP- /SUPPRESSMSGBOXES /VERYSILENT
       wineserver -w
 
       if [ ! -f "$GAME_DIR/DAOriginsLauncher.exe" ]; then

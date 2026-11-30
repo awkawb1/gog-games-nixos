@@ -111,7 +111,7 @@ erosanixLib.mkWindowsAppNoCC rec {
         fi
       fi
 
-      $WINE "$installer" /SP- /SUPPRESSMSGBOXES
+      $WINE "$installer" /SP- /SUPPRESSMSGBOXES /VERYSILENT
       wineserver -w
 
       gameExe=$(findGameExe | head -n1)
