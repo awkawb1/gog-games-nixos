@@ -42,6 +42,19 @@ learned or resolved; prune entries once they're no longer relevant.
   around with `taskset -c 0,1` in `winAppRun`, the Linux equivalent of
   Windows' "Set Affinity" workaround. If it still hangs, try narrowing
   to a single core (`taskset -c 0`).
+- **DAO crashes on in-game resolution change under wined3d**: log showed
+  `wined3d_swapchain_resize_buffers Something's still holding back
+  buffer 0` right at the crash - a known class of `wined3d` OpenGL
+  backend bug (buffer-resize-on-device-reset), not fixable from
+  `package.nix`. Hit after someone set `useVulkan = false` for
+  `dragon-age-origins` in `flake.nix`, forcing `wined3d`/OpenGL instead
+  of the package's default DXVK. Also saw `libEGL: failed to create
+  dri2 screen` on an NVIDIA GPU (`10de:134e`), suggesting the GL/EGL
+  path was already degraded on that system independent of this bug.
+  Fixed by reverting to the default `useVulkan = true` (DXVK) - its
+  Vulkan-based device-reset handling doesn't share this bug and skips
+  the Mesa GL/EGL path entirely. If `useVulkan = false` is ever set
+  again, expect this to resurface.
 
 ## Open / unverified
 
