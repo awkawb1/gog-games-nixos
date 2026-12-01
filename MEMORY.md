@@ -56,6 +56,22 @@ learned or resolved; prune entries once they're no longer relevant.
   the Mesa GL/EGL path entirely. If `useVulkan = false` is ever set
   again, expect this to resurface.
 
+## Environment quirks (not fixable from package.nix)
+
+- **Wine mouse cursor offset under Wayland**: clicks land off-target
+  (need to click slightly above-and-left of the visible cursor) in Wine
+  app windows. The X11 window tree for these installs always includes a
+  `Smithay X WM` window, confirming Wine runs through XWayland under a
+  Smithay-based Wayland compositor (e.g. COSMIC) - this is a known class
+  of XWayland bug where the compositor's display scale (fractional
+  scaling, not exactly 100%) doesn't match 1:1 with what XWayland
+  reports to Wine, so the drawn cursor drifts from the real click
+  position. Not something `package.nix`/Wine config here can fix - it's
+  a host compositor/XWayland issue. Things to try if it recurs: check
+  whether display scale is exactly 100% (if not, that's almost
+  certainly it), or force Wine's virtual desktop to a fixed resolution
+  via `winecfg` → Graphics.
+
 ## Open / unverified
 
 - **RCT3 executable name**: assumed `RCT3plus.exe` (falls back to
