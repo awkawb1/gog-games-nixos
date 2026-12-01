@@ -21,6 +21,11 @@ rct2:
 rct3:
     nix run .#rollercoaster-tycoon-3
 
+# Anachronox
+[group('games')]
+anachronox:
+    nix run .#anachronox
+
 # Clean up orphaned wine/unionfs state from interrupted runs (pass -n to dry-run)
 [group('maintenance')]
 cleanup *args:

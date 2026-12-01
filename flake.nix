@@ -28,6 +28,9 @@
         rollercoaster-tycoon-3 = pkgs.callPackage ./rollercoaster-tycoon/rct3/package.nix {
           inherit erosanixLib;
         };
+        anachronox = pkgs.callPackage ./anachronox/package.nix {
+          inherit erosanixLib;
+        };
         default = self.packages.${system}.dragon-age-origins;
       };
 
@@ -43,6 +46,10 @@
         rollercoaster-tycoon-3 = {
           type = "app";
           program = "${self.packages.${system}.rollercoaster-tycoon-3}/bin/rollercoaster-tycoon-3";
+        };
+        anachronox = {
+          type = "app";
+          program = "${self.packages.${system}.anachronox}/bin/anachronox";
         };
         default = self.apps.${system}.dragon-age-origins;
       };

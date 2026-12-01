@@ -11,6 +11,7 @@ lives in its own subdirectory.
 | [Dragon Age: Origins - Ultimate Edition](dragon-age-origin/README.md) | `dragon-age-origins` | `nix run .#dragon-age-origins` |
 | [RollerCoaster Tycoon 2: Triple Thrill Pack](rollercoaster-tycoon/rct2/README.md) | `rollercoaster-tycoon-2` | `nix run .#rollercoaster-tycoon-2` |
 | [RollerCoaster Tycoon 3: Complete Edition](rollercoaster-tycoon/rct3/README.md) | `rollercoaster-tycoon-3` | `nix run .#rollercoaster-tycoon-3` |
+| [Anachronox](anachronox/README.md) | `anachronox` | `nix run .#anachronox` |
 
 See each game's README for install details and env vars, or
 [rollercoaster-tycoon/README.md](rollercoaster-tycoon/README.md) for
@@ -28,7 +29,8 @@ command, including bare `just`/`just cleanup`, errors out with
 [`just`](https://github.com/casey/just) on `$PATH`, or `nix develop`
 (it's included there).
 
-Wine-based games (`dragon-age-origins`, `rollercoaster-tycoon-3`) use
+Wine-based games (`dragon-age-origins`, `rollercoaster-tycoon-3`,
+`anachronox`) use
 erosanix's `mkWindowsAppNoCC`, which caches installs outside the Nix
 store under `~/.cache/mkWindowsApp`. If a run gets killed or crashes
 mid-install, its wine processes and FUSE mount can be left running;

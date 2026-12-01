@@ -14,6 +14,8 @@ learned or resolved; prune entries once they're no longer relevant.
   `lgogdownloader --list=details`)
 - RollerCoaster Tycoon 3: Complete Edition: product id `1207659032`,
   gamename `rollercoaster_tycoon_3`
+- Anachronox: product id `1207659012`, gamename `anachronox` - single
+  installer file, no DLC/expansions.
 
 ## Known bugs fixed
 
@@ -89,6 +91,14 @@ learned or resolved; prune entries once they're no longer relevant.
 - Neither gap can be resolved without someone actually running
   `rollercoaster-tycoon-3` to completion and reporting back what's
   there.
+- **Anachronox install flags**: written entirely from Lutris's
+  community install script (`/silent /nogui` instead of the Inno Setup
+  `/VERYSILENT /SUPPRESSMSGBOXES` used for DAO/RCT3) - not run for real
+  yet. If the installer hangs or doesn't actually go silent, this is
+  the first thing to check; it may turn out to need the Inno Setup
+  flags after all, or something else entirely.
+- **Anachronox save/settings location**: not wired up (no `fileMap`),
+  same gap as RCT3 - needs a real run to find where it writes saves.
 
 ## Workflow conventions
 

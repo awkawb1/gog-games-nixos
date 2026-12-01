@@ -14,6 +14,7 @@ just                      # list available recipes
 just dao                  # nix run .#dragon-age-origins
 just rct2                 # nix run .#rollercoaster-tycoon-2
 just rct3                 # nix run .#rollercoaster-tycoon-3
+just anachronox           # nix run .#anachronox
 just cleanup [-n]          # tear down orphaned wine/unionfs state; -n for dry-run
 nix run .#<attr>          # same as above, without just
 nix-instantiate --parse <file>.nix  # syntax-check a .nix file (fast, no build)
@@ -46,7 +47,8 @@ GOG installer files (`.exe`/`.bin`) are never fetched during `nix
 build` - GOG downloads need an authenticated session, which doesn't fit
 the Nix build sandbox. Instead, each package defers to **first run**:
 
-- **Wine-based games** (`dragon-age-origins`, `rollercoaster-tycoon-3`)
+- **Wine-based games** (`dragon-age-origins`, `rollercoaster-tycoon-3`,
+  `anachronox`)
   use erosanix's `erosanixLib.mkWindowsAppNoCC`. Its `winAppInstall`
   script runs once (outside the sandbox, with network access) to
   download via `lgogdownloader` and install under Wine; `winAppRun`
