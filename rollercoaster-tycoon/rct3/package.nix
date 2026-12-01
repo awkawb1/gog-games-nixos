@@ -4,6 +4,7 @@
   wineWow64Packages,
   lgogdownloader,
   xdg-utils,
+  gamemode,
   useVulkan ? true,
 }:
 let
@@ -26,7 +27,11 @@ erosanixLib.mkWindowsAppNoCC rec {
   wineArch = "win64";
 
   dontUnpack = true;
-  buildInputs = [ lgogdownloader xdg-utils ];
+  buildInputs = [
+    lgogdownloader
+    xdg-utils
+    gamemode
+  ];
 
   # Runs the first time the launcher is executed (not during `nix build`),
   # so it has network access and isn't constrained by the build sandbox.
@@ -148,7 +153,7 @@ erosanixLib.mkWindowsAppNoCC rec {
     # Windows on modern multi-core machines. Restricting it to 2 cores
     # (the Linux equivalent of Windows' "Set Affinity" workaround) avoids
     # triggering it.
-    taskset -c 0,1 $WINE "$(basename "$gameExe")" "$ARGS"
+    gamemoderun taskset -c 0,1 $WINE "$(basename "$gameExe")" "$ARGS"
   '';
 
   # DXVK; a safe, widely-recommended win for this DX9 game and also what

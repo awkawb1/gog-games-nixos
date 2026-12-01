@@ -4,6 +4,7 @@
   wineWow64Packages,
   lgogdownloader,
   xdg-utils,
+  gamemode,
   useVulkan ? true,
 }:
 let
@@ -21,7 +22,11 @@ erosanixLib.mkWindowsAppNoCC rec {
   wineArch = "win64";
 
   dontUnpack = true;
-  buildInputs = [ lgogdownloader xdg-utils ];
+  buildInputs = [
+    lgogdownloader
+    xdg-utils
+    gamemode
+  ];
 
   # Runs the first time the launcher is executed (not during `nix build`),
   # so it has network access and isn't constrained by the build sandbox.
@@ -122,7 +127,7 @@ erosanixLib.mkWindowsAppNoCC rec {
   # graphics settings the launcher would otherwise expose.
   winAppRun = ''
     cd "$WINEPREFIX/drive_c/${installDir}/bin_ship"
-    $WINE DAOrigins.exe "$ARGS"
+    gamemoderun $WINE DAOrigins.exe "$ARGS"
   '';
 
   # DXVK; the Lutris community install doesn't use it, but it's a safe,

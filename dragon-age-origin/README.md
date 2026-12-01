@@ -64,6 +64,8 @@ Wine bottle itself is torn down after each run.
   the same `dragon_age_origins` product).
 - `winetricks physx` is installed automatically - the game needs the
   legacy PhysX runtime.
+- Runs under [GameMode](https://github.com/FeralInteractive/gamemode)
+  (`gamemoderun`) for better CPU/GPU performance while playing.
 - This runs `bin_ship/DAOrigins.exe` directly, not the top-level
   `DAOriginsLauncher.exe` - the launcher is a known-buggy GUI under Wine
   (it can hang on exit, spinning a wine `mmdevapi` audio thread at ~100%

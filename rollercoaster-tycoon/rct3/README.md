@@ -54,6 +54,8 @@ empty/all-commented-out one) - see the root README.
   it affects native Windows on modern multi-core machines too. If you
   still see this hang, it's likely the same bug showing up at a
   different stage; try narrowing further with `taskset -c 0`.
+- Runs under [GameMode](https://github.com/FeralInteractive/gamemode)
+  (`gamemoderun`) for better CPU/GPU performance while playing.
 - If a run gets killed or crashes mid-install/mid-run, its wine
   processes and FUSE mount can be left running in the background. Run
   `just cleanup` (or `scripts/cleanup-failed-runs.sh` at the repo root)

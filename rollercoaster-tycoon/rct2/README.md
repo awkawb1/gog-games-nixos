@@ -48,6 +48,8 @@ To force a re-extract (e.g. after a GOG update), remove
 
 ## Notes
 
+- Runs under [GameMode](https://github.com/FeralInteractive/gamemode)
+  (`gamemoderun`) for better CPU/GPU performance while playing.
 - Overriding `openrct2`'s own derivation with the RCT2 data path was
   avoided on purpose - it would change `openrct2`'s hash and force a
   from-source rebuild instead of reusing the prebuilt cache.nixos.org

@@ -3,6 +3,7 @@
   lgogdownloader,
   innoextract,
   openrct2,
+  gamemode,
   writeShellScriptBin,
 }:
 let
@@ -89,7 +90,7 @@ writeShellScriptBin "openrct2" ''
     ${innoextract}/bin/innoextract --progress -d "$DATA_DIR" "$installer"
   fi
 
-  exec ${openrct2}/bin/openrct2 --rct2-data-path="$DATA_DIR" "$@"
+  exec ${gamemode}/bin/gamemoderun ${openrct2}/bin/openrct2 --rct2-data-path="$DATA_DIR" "$@"
 ''
 // {
   meta = with lib; {
