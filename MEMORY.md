@@ -229,3 +229,16 @@ work around.
   any `[Registry]`/`[Run]` script logic the installer might depend on;
   safe for RCT2 only because OpenRCT2 never touches Windows registry
   state.
+- `scripts/set-dao-settings.py` (originally a bash script) takes
+  generic `Key=Value` args matching `DragonAge.ini`'s own key names,
+  rather than a hand-mapped flag per setting (`fullscreen`, `fix-video`,
+  etc.) - the flag approach doesn't scale to covering every setting in
+  the file. Rewritten from bash to Python specifically for this: sed's
+  `/` delimiter breaks on values containing a slash or other
+  regex-special character, which a generic by-value-content interface
+  would eventually hit. Uses a `#!/usr/bin/env nix-shell` /
+  `#!nix-shell -i python3 -p python3` shebang rather than assuming
+  system Python exists (this is a NixOS machine with no Python
+  installed globally) - also added `pkgs.python3` to the root
+  `devShell` so it's directly on `$PATH` inside `nix develop` too,
+  without needing the shebang's own nix-shell layer.

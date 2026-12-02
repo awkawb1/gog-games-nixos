@@ -30,3 +30,8 @@ anachronox:
 [group('maintenance')]
 cleanup *args:
     ./scripts/cleanup-failed-runs.sh {{ args }}
+
+# Set DAO's display settings in DragonAge.ini (no args for help)
+[group('maintenance')]
+set-dao-settings *args:
+    ./scripts/set-dao-settings.py {{ args }}

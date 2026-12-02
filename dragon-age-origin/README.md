@@ -86,3 +86,14 @@ Wine bottle itself is torn down after each run.
   processes and FUSE mount can be left running in the background. Run
   `just cleanup` (or `scripts/cleanup-failed-runs.sh` at the repo root)
   to find and tear down anything orphaned.
+- Any setting in `DragonAge.ini` - resolution, fullscreen/windowed, the
+  cutscene-positioning fix (see "Known bugs" in `MEMORY.md`), or
+  anything else in its `[VideoOptions]`/`[Movies]` sections - can be
+  set directly with `just set-dao-settings`, by key name, without going
+  through `bin_ship/DAOriginsConfig.exe`:
+  ```
+  just set-dao-settings ResolutionWidth=1920 ResolutionHeight=1080 FullScreen=0 DisableAspectRatioCorrection=1
+  ```
+  Run with no args for help. Requires the game to have been run at
+  least once already, so the file exists - pass `--run` to launch it
+  first if it hasn't been (e.g. `just set-dao-settings --run FullScreen=0`).
