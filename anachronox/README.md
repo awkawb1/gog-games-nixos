@@ -50,8 +50,8 @@ required (even an empty/all-commented-out one) - see the root README.
 
 - Requires owning the game on GOG.
 - Installed with `/silent /nogui`, not the `/VERYSILENT
-  /SUPPRESSMSGBOXES` Inno Setup switches used for `dragon-age-origin`
-  and `rollercoaster-tycoon-3` - Lutris's community install script for
+  /SUPPRESSMSGBOXES` Inno Setup switches used for `dao`
+  and `rct3` - Lutris's community install script for
   this game uses those flags instead, since this GOG release predates
   GOG's later standardization on Inno Setup (it's an older, different
   installer technology). Not independently verified.
@@ -62,7 +62,7 @@ required (even an empty/all-commented-out one) - see the root README.
 - Runs under [GameMode](https://github.com/FeralInteractive/gamemode)
   (`gamemoderun`) for better CPU/GPU performance while playing.
 - Save persistence (`fileMap`) isn't wired up yet - unlike
-  `dragon-age-origin`, where saves survive in
+  `dao`, where saves survive in
   `~/.local/share/dragon-age-origins/saves`. Where this engine actually
   writes saves/settings hasn't been checked against a real install.
 - To nuke a broken install and reinstall from scratch:

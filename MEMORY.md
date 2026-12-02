@@ -78,7 +78,7 @@ learned or resolved; prune entries once they're no longer relevant.
   buffer 0` right at the crash - a known class of `wined3d` OpenGL
   backend bug (buffer-resize-on-device-reset), not fixable from
   `package.nix`. Hit after someone set `useVulkan = false` for
-  `dragon-age-origins` in `flake.nix`, forcing `wined3d`/OpenGL instead
+  `dao` in `flake.nix`, forcing `wined3d`/OpenGL instead
   of the package's default DXVK. Also saw `libEGL: failed to create
   dri2 screen` on an NVIDIA GPU (`10de:134e`), suggesting the GL/EGL
   path was already degraded on that system independent of this bug.
@@ -181,8 +181,7 @@ work around.
   real run and add persistence - see "Known gaps" in
   `rollercoaster-tycoon/rct3/README.md`.
 - Neither gap can be resolved without someone actually running
-  `rollercoaster-tycoon-3` to completion and reporting back what's
-  there.
+  `rct3` to completion and reporting back what's there.
 - **Anachronox install flags**: written entirely from Lutris's
   community install script (`/silent /nogui` instead of the Inno Setup
   `/VERYSILENT /SUPPRESSMSGBOXES` used for DAO/RCT3) - not run for real
@@ -242,9 +241,17 @@ work around.
   installed globally) - also added `pkgs.python3` to the root
   `devShell` so it's directly on `$PATH` inside `nix develop` too,
   without needing the shebang's own nix-shell layer.
-- The justfile's `debug` recipe has its own nickname->flake-attribute
-  `case` statement, separate from the per-game recipes' `nix run
-  .#<attr>` lines, since flake attrs don't currently match the short
-  nicknames (`dao` vs `dragon-age-origins`, etc.). When adding a new
-  game, add a line there too, or `just debug <newgame>` fails with
-  "Unknown game" even though its normal launch recipe works fine.
+- Flake attribute names (`packages.${system}.*`/`apps.${system}.*` in
+  `flake.nix`) are the same short nicknames used everywhere else (`dao`,
+  `rct2`, `rct3`, `anachronox`), not the packages' own descriptive
+  `pname`s (`dragon-age-origins`, `rollercoaster-tycoon-2`, ...), which
+  are left alone - changing `pname` would rename the actual Nix store
+  derivation/binary and risk touching `fileMap` paths tied to existing
+  save data. This was originally mismatched (flake attrs used the full
+  `pname`-style names), which meant the justfile's `debug` recipe needed
+  its own nickname->attribute `case` statement just to cope. Renamed the
+  flake attrs to match the nicknames instead of carrying that mapping
+  forward - `debug` (and every other recipe) now just forwards
+  `{{game}}` straight through to `nix run .#{{game}}` with no mapping
+  anywhere. When adding a new game, use its nickname as both the flake
+  attribute and the justfile recipe name from the start.

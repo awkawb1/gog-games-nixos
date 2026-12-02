@@ -11,9 +11,9 @@ and update it as things are learned or resolved.
 
 ```
 just                      # list available recipes
-just dao                  # nix run .#dragon-age-origins
-just rct2                 # nix run .#rollercoaster-tycoon-2
-just rct3                 # nix run .#rollercoaster-tycoon-3
+just dao                  # nix run .#dao
+just rct2                 # nix run .#rct2
+just rct3                 # nix run .#rct3
 just anachronox           # nix run .#anachronox
 just debug <game> [winedebug]  # same game, with WINEDEBUG set (default +all), logged to <game>.log
 just cleanup [-n]          # tear down orphaned wine/unionfs state; -n for dry-run
@@ -48,8 +48,7 @@ GOG installer files (`.exe`/`.bin`) are never fetched during `nix
 build` - GOG downloads need an authenticated session, which doesn't fit
 the Nix build sandbox. Instead, each package defers to **first run**:
 
-- **Wine-based games** (`dragon-age-origins`, `rollercoaster-tycoon-3`,
-  `anachronox`)
+- **Wine-based games** (`dao`, `rct3`, `anachronox`)
   use erosanix's `erosanixLib.mkWindowsAppNoCC`. Its `winAppInstall`
   script runs once (outside the sandbox, with network access) to
   download via `lgogdownloader` and install under Wine; `winAppRun`
@@ -58,7 +57,7 @@ the Nix build sandbox. Instead, each package defers to **first run**:
   the Nix store under `~/.cache/mkWindowsApp` (keyed by content hash),
   so they persist across rebuilds and `nix store gc`, and reused on
   subsequent runs without re-downloading.
-- **`rollercoaster-tycoon-2`** has no Wine involved: it's a thin
+- **`rct2`** has no Wine involved: it's a thin
   `writeShellScriptBin` wrapper around the stock binary-cached
   `openrct2` package. The wrapper downloads the GOG installer with
   `lgogdownloader` on first run and extracts it with `innoextract` into

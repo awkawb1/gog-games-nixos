@@ -6,8 +6,8 @@ they're the same series.
 
 | Game | Package | Run |
 | --- | --- | --- |
-| [RollerCoaster Tycoon 2: Triple Thrill Pack](rct2/README.md) | `rollercoaster-tycoon-2` | `nix run .#rollercoaster-tycoon-2` / `just rct2` |
-| [RollerCoaster Tycoon 3: Complete Edition](rct3/README.md) | `rollercoaster-tycoon-3` | `nix run .#rollercoaster-tycoon-3` / `just rct3` |
+| [RollerCoaster Tycoon 2: Triple Thrill Pack](rct2/README.md) | `rct2` | `nix run .#rct2` / `just rct2` |
+| [RollerCoaster Tycoon 3: Complete Edition](rct3/README.md) | `rct3` | `nix run .#rct3` / `just rct3` |
 
 See each game's own README for usage and env vars; see the repo root
 README for the shared `.env.example`/`justfile` conventions.

@@ -15,7 +15,7 @@ fetched or installed during `nix build` - it's downloaded with
 (this game is one package in the repo's single flake):
 
 ```
-nix run .#rollercoaster-tycoon-3
+nix run .#rct3
 # or: just rct3
 ```
 
@@ -28,7 +28,7 @@ Login defaults to lgogdownloader's CLI prompt, which can hit a CAPTCHA.
 To log in via your system browser instead:
 
 ```
-GOG_LOGIN_METHOD=browser nix run .#rollercoaster-tycoon-3
+GOG_LOGIN_METHOD=browser nix run .#rct3
 ```
 
 If you already have the installer file from a prior manual download
@@ -36,7 +36,7 @@ If you already have the installer file from a prior manual download
 fetching again:
 
 ```
-RCT3_INSTALLER_DIR=/path/to/installer/file nix run .#rollercoaster-tycoon-3
+RCT3_INSTALLER_DIR=/path/to/installer/file nix run .#rct3
 ```
 
 These are read as plain environment variables - copy the repo root's
@@ -63,7 +63,7 @@ empty/all-commented-out one) - see the root README.
 - DXVK is **on** by default - `package.nix` takes a `useVulkan`
   argument (default `true`), wired to `enableVulkan`. To fall back to
   Wine's built-in `wined3d` (OpenGL translation) instead, edit
-  `flake.nix`'s `callPackage` call for `rollercoaster-tycoon-3` to add
+  `flake.nix`'s `callPackage` call for `rct3` to add
   `useVulkan = false;` (it isn't passed through there currently, so the
   package's own default applies).
 

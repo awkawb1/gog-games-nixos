@@ -8,9 +8,9 @@ lives in its own subdirectory.
 
 | Game | Package | Run |
 | --- | --- | --- |
-| [Dragon Age: Origins - Ultimate Edition](dragon-age-origin/README.md) | `dragon-age-origins` | `nix run .#dragon-age-origins` |
-| [RollerCoaster Tycoon 2: Triple Thrill Pack](rollercoaster-tycoon/rct2/README.md) | `rollercoaster-tycoon-2` | `nix run .#rollercoaster-tycoon-2` |
-| [RollerCoaster Tycoon 3: Complete Edition](rollercoaster-tycoon/rct3/README.md) | `rollercoaster-tycoon-3` | `nix run .#rollercoaster-tycoon-3` |
+| [Dragon Age: Origins - Ultimate Edition](dragon-age-origin/README.md) | `dao` | `nix run .#dao` |
+| [RollerCoaster Tycoon 2: Triple Thrill Pack](rollercoaster-tycoon/rct2/README.md) | `rct2` | `nix run .#rct2` |
+| [RollerCoaster Tycoon 3: Complete Edition](rollercoaster-tycoon/rct3/README.md) | `rct3` | `nix run .#rct3` |
 | [Anachronox](anachronox/README.md) | `anachronox` | `nix run .#anachronox` |
 
 See each game's README for install details and env vars, or
@@ -29,8 +29,7 @@ command, including bare `just`/`just cleanup`, errors out with
 [`just`](https://github.com/casey/just) on `$PATH`, or `nix develop`
 (it's included there).
 
-Wine-based games (`dragon-age-origins`, `rollercoaster-tycoon-3`,
-`anachronox`) use
+Wine-based games (`dao`, `rct3`, `anachronox`) use
 erosanix's `mkWindowsAppNoCC`, which caches installs outside the Nix
 store under `~/.cache/mkWindowsApp`. If a run gets killed or crashes
 mid-install, its wine processes and FUSE mount can be left running;
@@ -53,10 +52,11 @@ piling up timestamped ones to clean up by hand.
    usage. Related games (e.g. a series) can share a parent folder, like
    `rollercoaster-tycoon/rct2` and `rollercoaster-tycoon/rct3`.
 2. Add it to `packages.${system}` (and `apps.${system}` if it should be
-   runnable) in the root `flake.nix`.
+   runnable) in the root `flake.nix`, keyed by its short nickname (e.g.
+   `dao`, not `dragon-age-origins`) - `just debug` and the other
+   justfile recipes assume the flake attribute name and the nickname
+   are the same thing, with no separate mapping anywhere.
 3. Add a row to the table above, and a recipe to the justfile.
-4. Add a line for it in the `debug` recipe's `case` statement
-   (justfile), mapping its nickname to its flake attribute.
 
 GOG installer files (`.exe`/`.bin`) are never committed here - every
 package here fetches them at runtime via `lgogdownloader` by default,

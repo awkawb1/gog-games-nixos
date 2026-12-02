@@ -142,7 +142,7 @@ def main() -> None:
                 "once first, or pass --run to do that now."
             )
         print(f"{INI_PATH} doesn't exist yet - launching dragon-age-origins to create it...")
-        result = subprocess.run(["nix", "run", f"{REPO_ROOT}#dragon-age-origins"])
+        result = subprocess.run(["nix", "run", f"{REPO_ROOT}#dao"])
         if result.returncode != 0:
             usage(f"dragon-age-origins exited with status {result.returncode}")
         if not INI_PATH.exists():

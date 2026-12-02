@@ -13,7 +13,7 @@ fetched or extracted during `nix build` - it's downloaded with
 the repo's single flake):
 
 ```
-nix run .#rollercoaster-tycoon-2
+nix run .#rct2
 # or: just rct2
 ```
 
@@ -26,7 +26,7 @@ Login defaults to lgogdownloader's CLI prompt, which can hit a CAPTCHA.
 To log in via your system browser instead:
 
 ```
-GOG_LOGIN_METHOD=browser nix run .#rollercoaster-tycoon-2
+GOG_LOGIN_METHOD=browser nix run .#rct2
 ```
 
 If you already have the installer files from a prior manual download
@@ -34,7 +34,7 @@ If you already have the installer files from a prior manual download
 directory), point the install at them instead of fetching again:
 
 ```
-RCT2_INSTALLER_DIR=/path/to/installer/files nix run .#rollercoaster-tycoon-2
+RCT2_INSTALLER_DIR=/path/to/installer/files nix run .#rct2
 ```
 
 These are read as plain environment variables - copy the repo root's

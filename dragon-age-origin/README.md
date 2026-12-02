@@ -14,7 +14,7 @@ collections.
 Run from the repo root (this game is one package in the repo's single flake):
 
 ```
-nix run .#dragon-age-origins
+nix run .#dao
 # or: just dao
 ```
 
@@ -27,7 +27,7 @@ Login defaults to lgogdownloader's CLI prompt, which can hit a CAPTCHA.
 To log in via your system browser instead (opened with `xdg-open`):
 
 ```
-GOG_LOGIN_METHOD=browser nix run .#dragon-age-origins
+GOG_LOGIN_METHOD=browser nix run .#dao
 ```
 
 If you already have the installer files from a prior manual download
@@ -35,7 +35,7 @@ If you already have the installer files from a prior manual download
 directory), point the install at them instead of fetching again:
 
 ```
-DAO_INSTALLER_DIR=/path/to/installer/files nix run .#dragon-age-origins
+DAO_INSTALLER_DIR=/path/to/installer/files nix run .#dao
 ```
 
 These are read as plain environment variables - copy the repo root's
@@ -75,7 +75,7 @@ Wine bottle itself is torn down after each run.
 - DXVK is **on** by default - `package.nix` takes a `useVulkan`
   argument (default `true`), wired to `enableVulkan`. To fall back to
   Wine's built-in `wined3d` (OpenGL translation) instead, edit
-  `flake.nix`'s `callPackage` call for `dragon-age-origins` to add
+  `flake.nix`'s `callPackage` call for `dao` to add
   `useVulkan = false;` (it isn't passed through there currently, so the
   package's own default applies).
 - To nuke a broken install and reinstall from scratch:

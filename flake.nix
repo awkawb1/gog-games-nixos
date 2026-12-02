@@ -21,37 +21,37 @@
     in
     {
       packages.${system} = {
-        dragon-age-origins = pkgs.callPackage ./dragon-age-origin/package.nix {
+        dao = pkgs.callPackage ./dragon-age-origin/package.nix {
           inherit erosanixLib;
         };
-        rollercoaster-tycoon-2 = pkgs.callPackage ./rollercoaster-tycoon/rct2/package.nix { };
-        rollercoaster-tycoon-3 = pkgs.callPackage ./rollercoaster-tycoon/rct3/package.nix {
+        rct2 = pkgs.callPackage ./rollercoaster-tycoon/rct2/package.nix { };
+        rct3 = pkgs.callPackage ./rollercoaster-tycoon/rct3/package.nix {
           inherit erosanixLib;
         };
         anachronox = pkgs.callPackage ./anachronox/package.nix {
           inherit erosanixLib;
         };
-        default = self.packages.${system}.dragon-age-origins;
+        default = self.packages.${system}.dao;
       };
 
       apps.${system} = {
-        dragon-age-origins = {
+        dao = {
           type = "app";
-          program = "${self.packages.${system}.dragon-age-origins}/bin/dragon-age-origins";
+          program = "${self.packages.${system}.dao}/bin/dragon-age-origins";
         };
-        rollercoaster-tycoon-2 = {
+        rct2 = {
           type = "app";
-          program = "${self.packages.${system}.rollercoaster-tycoon-2}/bin/openrct2";
+          program = "${self.packages.${system}.rct2}/bin/openrct2";
         };
-        rollercoaster-tycoon-3 = {
+        rct3 = {
           type = "app";
-          program = "${self.packages.${system}.rollercoaster-tycoon-3}/bin/rollercoaster-tycoon-3";
+          program = "${self.packages.${system}.rct3}/bin/rollercoaster-tycoon-3";
         };
         anachronox = {
           type = "app";
           program = "${self.packages.${system}.anachronox}/bin/anachronox";
         };
-        default = self.apps.${system}.dragon-age-origins;
+        default = self.apps.${system}.dao;
       };
 
       devShells.${system}.default = pkgs.mkShell {
