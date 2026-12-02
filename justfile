@@ -26,7 +26,7 @@ rct3:
 anachronox:
     nix run .#anachronox
 
-# Run any game with verbose logging to <game>.log (gitignored) - e.g. `just debug dao`, `just debug rct3 +relay,+seh`
+# Run any game with WINEDEBUG set, logged to <game>.log (gitignored)
 [group('games')]
 debug game winedebug="+all":
     WINEDEBUG="{{winedebug}}" nix run ".#{{game}}" 2>&1 | tee "{{game}}.log"
