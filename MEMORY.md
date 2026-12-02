@@ -242,3 +242,9 @@ work around.
   installed globally) - also added `pkgs.python3` to the root
   `devShell` so it's directly on `$PATH` inside `nix develop` too,
   without needing the shebang's own nix-shell layer.
+- The justfile's `debug` recipe has its own nickname->flake-attribute
+  `case` statement, separate from the per-game recipes' `nix run
+  .#<attr>` lines, since flake attrs don't currently match the short
+  nicknames (`dao` vs `dragon-age-origins`, etc.). When adding a new
+  game, add a line there too, or `just debug <newgame>` fails with
+  "Unknown game" even though its normal launch recipe works fine.

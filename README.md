@@ -19,9 +19,9 @@ what's shared between the two RCT games.
 
 ## Convenience commands
 
-A `justfile` wraps the common commands - run `just` for the list
-(`dao`, `rct2`, `rct3` to launch each game, `cleanup` to clean up
-orphaned wine/unionfs state from interrupted runs). It requires a
+A `justfile` wraps the common commands - run `just` for the full list
+(launching each game, debug runs, cleaning up orphaned wine state,
+DAO settings). It requires a
 `.env` file to exist (copy `.env.example` to `.env`, even if you leave
 everything commented out) and loads it automatically - every `just`
 command, including bare `just`/`just cleanup`, errors out with
@@ -38,6 +38,14 @@ mid-install, its wine processes and FUSE mount can be left running;
 tears down anything orphaned (no live parent process) without touching
 runs still in progress.
 
+`just debug <game> [winedebug]` runs any game (by its short name, e.g.
+`dao`) with `WINEDEBUG` set (default `+all`, or pass your own value)
+and captures combined stdout/stderr to `<game>.log` at the repo root -
+e.g. `just debug dao` -> `dao.log`, `just debug rct3 +relay,+seh` for a
+narrower trace. These `*.log` files are gitignored, so there's always
+just the one known, overwritten-each-time log per game instead of
+piling up timestamped ones to clean up by hand.
+
 ## Adding a new game
 
 1. Create a subdirectory with a `package.nix` (`callPackage`-style,
@@ -46,7 +54,9 @@ runs still in progress.
    `rollercoaster-tycoon/rct2` and `rollercoaster-tycoon/rct3`.
 2. Add it to `packages.${system}` (and `apps.${system}` if it should be
    runnable) in the root `flake.nix`.
-3. Add a row to the table above.
+3. Add a row to the table above, and a recipe to the justfile.
+4. Add a line for it in the `debug` recipe's `case` statement
+   (justfile), mapping its nickname to its flake attribute.
 
 GOG installer files (`.exe`/`.bin`) are never committed here - every
 package here fetches them at runtime via `lgogdownloader` by default,

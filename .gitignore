@@ -2,6 +2,7 @@
 .direnv/
 result
 __pycache__/
+*.log
 
 # GOG installer files - never commit these, they're not redistributable.
 # Keep them outside the repo (e.g. ~/Downloads/gog-installers/) and feed

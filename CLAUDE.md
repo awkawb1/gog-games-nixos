@@ -15,6 +15,7 @@ just dao                  # nix run .#dragon-age-origins
 just rct2                 # nix run .#rollercoaster-tycoon-2
 just rct3                 # nix run .#rollercoaster-tycoon-3
 just anachronox           # nix run .#anachronox
+just debug <game> [winedebug]  # same game, with WINEDEBUG set (default +all), logged to <game>.log
 just cleanup [-n]          # tear down orphaned wine/unionfs state; -n for dry-run
 nix run .#<attr>          # same as above, without just
 nix-instantiate --parse <file>.nix  # syntax-check a .nix file (fast, no build)
