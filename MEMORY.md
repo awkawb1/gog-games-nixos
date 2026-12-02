@@ -36,7 +36,25 @@ learned or resolved; prune entries once they're no longer relevant.
   `DAUpdater.exe`'s phone-home check. DLC/addins are still expected to
   work since DAO's engine reads `Addins/` manifests directly regardless
   of entry point (standard community Wine workaround, not just a guess
-  for this repo).
+  for this repo). Independently confirmed by `./play.it`'s DAO script
+  (git.dotslashplay.it/games-rpg, `play-dragon-age-origins.sh`), which
+  uses the exact same `APP_MAIN_EXE='bin_ship/DAOrigins.exe'` and
+  `APP_CONFIG_EXE='bin_ship/DAOriginsConfig.exe'` - an unrelated project
+  landing on the same answer.
+
+  That script also does things differently worth knowing about even
+  though neither applies here: it runs PhysX from the game's own
+  bundled installer (`physx/PhysX_9.09.0408_SystemSoftware.exe`) rather
+  than `winetricks -q physx` - a different source for the same runtime,
+  not evidence ours is wrong (ours has worked in every successful run).
+  And it extracts files directly via `innoextract --gog` instead of
+  running the real installer under Wine, which is why it separately
+  copies a "settings" folder to unlock expansions - that's it
+  compensating for its own extraction method skipping the installer's
+  `[Registry]`/`[Run]` logic, not a general DAO requirement; doesn't
+  apply to us since we run the real installer. It has no DXVK,
+  resolution, fullscreen/windowed, or GPU-specific settings at all, so
+  it didn't help with the Enlightenment DXVK/DRI3 crash below.
 - **RCT3 hangs at "Collecting Resources"**: the original 2004 engine has
   a resource-loading thread-pool race that locks up on systems with more
   than ~2 logical cores - a bug in the game itself, not Wine, that
