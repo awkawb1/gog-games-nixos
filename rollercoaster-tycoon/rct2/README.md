@@ -9,7 +9,7 @@ Runs RCT2 (base game + Wacky Worlds + Time Twister) through
 The GOG installer is DRM-free but not redistributable, so it isn't
 fetched or extracted during `nix build` - it's downloaded with
 `lgogdownloader` the first time you run it, just like
-`dragon-age-origin`. Run from the repo root (this game is one package in
+`dragon-age-origins`. Run from the repo root (this game is one package in
 the repo's single flake):
 
 ```

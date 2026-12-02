@@ -1,7 +1,7 @@
 # RollerCoaster Tycoon 3: Complete Edition (GOG) on NixOS
 
 Runs RCT3 (base game + Soaked! + Wild!) through Wine, using erosanix's
-`mkWindowsAppNoCC`, the same pattern as `dragon-age-origin`.
+`mkWindowsAppNoCC`, the same pattern as `dragon-age-origins`.
 
 **Status: unverified.** This package was written from community Wine
 install scripts for this engine, not from a real install - see "Known
@@ -81,7 +81,7 @@ depot-based game, so gogdb couldn't settle the two gaps below:
   falling back to `RCT3.exe` if not found. Confirmed working enough to
   boot to a loading screen on a real install, though which of the two
   it found wasn't checked.
-- **Save persistence**: not wired up. `dragon-age-origin` uses `fileMap`
+- **Save persistence**: not wired up. `dragon-age-origins` uses `fileMap`
   to persist saves outside the ephemeral Wine bottle, but that needs a
   static path and the real one (where RCT3 actually writes saves/settings)
   isn't confirmed yet. Until this is fixed, saves are lost when the game

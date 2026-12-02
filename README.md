@@ -8,7 +8,7 @@ lives in its own subdirectory.
 
 | Game | Package | Run |
 | --- | --- | --- |
-| [Dragon Age: Origins - Ultimate Edition](dragon-age-origin/README.md) | `dao` | `nix run .#dao` |
+| [Dragon Age: Origins - Ultimate Edition](dragon-age-origins/README.md) | `dao` | `nix run .#dao` |
 | [RollerCoaster Tycoon 2: Triple Thrill Pack](rollercoaster-tycoon/rct2/README.md) | `rct2` | `nix run .#rct2` |
 | [RollerCoaster Tycoon 3: Complete Edition](rollercoaster-tycoon/rct3/README.md) | `rct3` | `nix run .#rct3` |
 | [Anachronox](anachronox/README.md) | `anachronox` | `nix run .#anachronox` |

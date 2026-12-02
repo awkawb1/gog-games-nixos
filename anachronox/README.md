@@ -2,7 +2,7 @@
 
 A Nix flake that runs the GOG, DRM-free build of Anachronox (2001, Ion
 Storm) through Wine, using erosanix's `mkWindowsAppNoCC` - the same
-pattern as `dragon-age-origin`. The game's files are **not** vendored
+pattern as `dragon-age-origins`. The game's files are **not** vendored
 or fetched during `nix build` - they're downloaded with
 `lgogdownloader` the first time you actually run it, and that install
 is cached outside the Nix store (in `$HOME/.cache/mkWindowsApp`) so it

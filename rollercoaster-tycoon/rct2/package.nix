@@ -22,9 +22,9 @@ in
 # from-source rebuild instead of reusing the prebuilt cache.nixos.org binary.
 #
 # The GOG installer is DRM-free but not redistributable, so - like
-# dragon-age-origin's package.nix - it isn't fetched or extracted during
+# dragon-age-origins's package.nix - it isn't fetched or extracted during
 # `nix build`. By default it's downloaded with lgogdownloader the first
-# time this runs (same GOG_LOGIN_METHOD as dragon-age-origin); set
+# time this runs (same GOG_LOGIN_METHOD as dragon-age-origins); set
 # RCT2_INSTALLER_DIR to skip that and extract from files you already have
 # instead.
 writeShellScriptBin "openrct2" ''

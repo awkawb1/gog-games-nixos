@@ -93,7 +93,7 @@ erosanixLib.mkWindowsAppNoCC rec {
         trap 'rm -rf "$DL_DIR"' EXIT
 
         # basegame_installers excludes extras/soundtrack/manuals - the
-        # installer here is a single file, unlike dragon-age-origin's
+        # installer here is a single file, unlike dragon-age-origins's
         # multi-part one.
         ok=0
         for attempt in 1 2 3; do
@@ -160,7 +160,7 @@ erosanixLib.mkWindowsAppNoCC rec {
   # DXVK_FRAME_RATE above relies on. Flip to false for wined3d.
   enableVulkan = useVulkan;
 
-  # NOT YET WIRED UP: unlike dragon-age-origin's fileMap, there's no save
+  # NOT YET WIRED UP: unlike dragon-age-origins's fileMap, there's no save
   # persistence here yet - erosanix's fileMap needs a static drive_c path,
   # and the real one (GOG's install folder name under "GOG Games", and
   # wherever RCT3 actually writes saves/settings within it) isn't

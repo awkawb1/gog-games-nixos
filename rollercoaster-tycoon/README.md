@@ -20,7 +20,7 @@ README for the shared `.env.example`/`justfile` conventions.
   `~/.cache/rct2-data`. No Wine involved.
 - **RCT3** has no equivalent reimplementation, so it runs the actual
   Windows game through Wine (erosanix's `mkWindowsAppNoCC`), the same
-  pattern `dragon-age-origin` uses.
+  pattern `dragon-age-origins` uses.
 
 Both still default to downloading via `lgogdownloader` on first run,
 with a `<GAME>_INSTALLER_DIR` env var to sideload a copy you already

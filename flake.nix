@@ -21,7 +21,7 @@
     in
     {
       packages.${system} = {
-        dao = pkgs.callPackage ./dragon-age-origin/package.nix {
+        dao = pkgs.callPackage ./dragon-age-origins/package.nix {
           inherit erosanixLib;
         };
         rct2 = pkgs.callPackage ./rollercoaster-tycoon/rct2/package.nix { };

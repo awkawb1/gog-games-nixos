@@ -39,7 +39,7 @@ don't echo their command lines before running.
 One flake (`flake.nix`) at the repo root exposes every game as a
 `packages.${system}.<name>` / `apps.${system}.<name>` pair. Each game's
 install/run logic lives in its own `package.nix` under a subdirectory
-(`dragon-age-origin/`, or grouped under a series parent like
+(`dragon-age-origins/`, or grouped under a series parent like
 `rollercoaster-tycoon/{rct2,rct3}/`), `callPackage`-style. `flake.nix` is
 the only place that wires a game's package to its attribute name and
 `bin/` entry point - check it when adding or renaming a game.
