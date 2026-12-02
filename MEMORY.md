@@ -86,19 +86,6 @@ learned or resolved; prune entries once they're no longer relevant.
   Vulkan-based device-reset handling doesn't share this bug and skips
   the Mesa GL/EGL path entirely. If `useVulkan = false` is ever set
   again, expect this to resurface.
-- **Wine Mono install prompt broke unattended installs**: the first
-  time a fresh Wine bottle was created for `dao`/`rct3`/`anachronox`,
-  Wine popped up a GUI dialog asking to download/install Mono, right
-  in the middle of what's supposed to be a silent, unattended
-  `winAppInstall` run. Nothing to do with `winetricks -q` (which was
-  already correctly unattended) - this is Wine's own first-run nag,
-  independent of any game installer or winetricks verb. Fixed by
-  setting `enableMonoBootPrompt = false;` in all three Wine-based
-  games' `package.nix` - a built-in erosanix `mkWindowsAppNoCC` option
-  (default `true`) that sets DLL overrides (`mscoree=d;mshtml=d`) when
-  the bottle is first created specifically to bypass this prompt. None
-  of these games need .NET (Mono) or an embedded HTML renderer
-  (Gecko), so disabling both is safe.
 
 ## Environment quirks (not fixable from package.nix)
 

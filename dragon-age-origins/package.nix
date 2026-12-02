@@ -134,11 +134,6 @@ erosanixLib.mkWindowsAppNoCC rec {
   # widely-recommended win for this DX9 game. Flip to false for wined3d.
   enableVulkan = useVulkan;
 
-  # Suppresses Wine's "Mono isn't installed, download it now?" GUI
-  # prompt on first bottle creation (via DLL overrides) - the game
-  # doesn't need .NET, and this install is meant to run unattended.
-  enableMonoBootPrompt = false;
-
   # Saves/settings are written at runtime into the ephemeral Wine
   # bottle and would otherwise be discarded when the game exits.
   fileMap = {

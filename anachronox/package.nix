@@ -119,11 +119,6 @@ erosanixLib.mkWindowsAppNoCC rec {
     gamemoderun $WINE anox.exe "$ARGS"
   '';
 
-  # Suppresses Wine's "Mono isn't installed, download it now?" GUI
-  # prompt on first bottle creation (via DLL overrides) - this id Tech 2
-  # game doesn't need .NET, and this install is meant to run unattended.
-  enableMonoBootPrompt = false;
-
   inhibitIdle = true;
 
   installPhase = ''
