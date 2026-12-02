@@ -26,9 +26,9 @@ rct3:
 anachronox:
     nix run .#anachronox
 
-# Run any game with WINEDEBUG set, logged to <game>.log (gitignored)
+# Run any game, logged to <game>.log (gitignored) - pass a WINEDEBUG value to trace wine
 [group('games')]
-debug game winedebug="+all":
+debug game winedebug="":
     WINEDEBUG="{{winedebug}}" nix run ".#{{game}}" 2>&1 | tee "{{game}}.log"
 
 # Clean up orphaned wine/unionfs state from interrupted runs (pass -n to dry-run)

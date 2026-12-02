@@ -38,12 +38,12 @@ tears down anything orphaned (no live parent process) without touching
 runs still in progress.
 
 `just debug <game> [winedebug]` runs any game (by its short name, e.g.
-`dao`) with `WINEDEBUG` set (default `+all`, or pass your own value)
-and captures combined stdout/stderr to `<game>.log` at the repo root -
-e.g. `just debug dao` -> `dao.log`, `just debug rct3 +relay,+seh` for a
-narrower trace. These `*.log` files are gitignored, so there's always
-just the one known, overwritten-each-time log per game instead of
-piling up timestamped ones to clean up by hand.
+`dao`) and captures combined stdout/stderr to `<game>.log` at the repo
+root, with no `WINEDEBUG` tracing by default - pass a value to enable
+it, e.g. `just debug dao` -> `dao.log`, `just debug rct3 +relay,+seh`
+for a narrower trace, or `+all` for everything. These `*.log` files are
+gitignored, so there's always just the one known, overwritten-each-time
+log per game instead of piling up timestamped ones to clean up by hand.
 
 ## Adding a new game
 
