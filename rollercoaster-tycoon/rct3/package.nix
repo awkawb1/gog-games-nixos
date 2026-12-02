@@ -160,6 +160,11 @@ erosanixLib.mkWindowsAppNoCC rec {
   # DXVK_FRAME_RATE above relies on. Flip to false for wined3d.
   enableVulkan = useVulkan;
 
+  # Suppresses Wine's "Mono isn't installed, download it now?" GUI
+  # prompt on first bottle creation (via DLL overrides) - the game
+  # doesn't need .NET, and this install is meant to run unattended.
+  enableMonoBootPrompt = false;
+
   # NOT YET WIRED UP: unlike dragon-age-origins's fileMap, there's no save
   # persistence here yet - erosanix's fileMap needs a static drive_c path,
   # and the real one (GOG's install folder name under "GOG Games", and
