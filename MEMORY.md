@@ -62,6 +62,17 @@ learned or resolved; prune entries once they're no longer relevant.
   around with `taskset -c 0,1` in `winAppRun`, the Linux equivalent of
   Windows' "Set Affinity" workaround. If it still hangs, try narrowing
   to a single core (`taskset -c 0`).
+- **DAO cutscenes/movies render below or off the visible screen under
+  wined3d**: turned out to be a `wined3d` rendering bug, not the
+  native-Windows aspect-ratio bug this was first assumed to be. Ruled
+  out `DisableAspectRatioCorrection=1` AND windowed mode via real tests
+  (`scripts/set-dao-settings.py` can still set either, just not a fix
+  for this). Confirmed fixed by switching to DXVK (`useVulkan = true`,
+  the package's default) - tested working on both COSMIC and XFCE. Not
+  yet tested on Enlightenment, where DXVK is known to crash outright
+  (see below) - so this bug and that crash currently fight each other
+  with no single renderer choice solving both there. See "Renderer
+  choice tradeoffs" below for the full picture across desktops.
 - **DAO crashes on in-game resolution change under wined3d**: log showed
   `wined3d_swapchain_resize_buffers Something's still holding back
   buffer 0` right at the crash - a known class of `wined3d` OpenGL
@@ -78,19 +89,82 @@ learned or resolved; prune entries once they're no longer relevant.
 
 ## Environment quirks (not fixable from package.nix)
 
-- **Wine mouse cursor offset under Wayland**: clicks land off-target
-  (need to click slightly above-and-left of the visible cursor) in Wine
-  app windows. The X11 window tree for these installs always includes a
-  `Smithay X WM` window, confirming Wine runs through XWayland under a
-  Smithay-based Wayland compositor (e.g. COSMIC) - this is a known class
-  of XWayland bug where the compositor's display scale (fractional
-  scaling, not exactly 100%) doesn't match 1:1 with what XWayland
-  reports to Wine, so the drawn cursor drifts from the real click
-  position. Not something `package.nix`/Wine config here can fix - it's
-  a host compositor/XWayland issue. Things to try if it recurs: check
-  whether display scale is exactly 100% (if not, that's almost
-  certainly it), or force Wine's virtual desktop to a fixed resolution
-  via `winecfg` → Graphics.
+- **Wine mouse cursor offset - resolved, was a system-level NixOS
+  generation issue, not this repo**: clicks land off-target (need to
+  click slightly above-and-left of the visible cursor) in Wine app
+  windows. Three theories tried before finding the real cause, each
+  contradicted by a later test - generic XWayland display-scale bug
+  under COSMIC/Smithay, DXVK-specific, and which GPU renders (Intel vs.
+  NVIDIA via this repo's `.env` PRIME vars) - see git history of this
+  file if the detail is ever needed again. The actual cause: which
+  NixOS generation was booted. The generation with NVIDIA offload
+  disabled at the **system** level (NixOS config, not this repo's
+  `.env`) works correctly with no offset. Forcing
+  `__NV_PRIME_RENDER_OFFLOAD=1` in this repo's `.env` while booted into
+  a generation with inconsistent/different system-level offload config
+  is what produced the earlier contradictory results across tests -
+  the repo-level env var and the system's own config were fighting each
+  other depending on which generation happened to be active. Not
+  fixable from `package.nix` - this is a host NixOS config concern. If
+  it recurs, check the booted generation's NVIDIA offload config first,
+  before anything in this repo.
+- **DAO crashes on launch under Enlightenment (DXVK/X11 DRI3)**:
+  `log.txt` showed DXVK successfully creating its Vulkan swapchain/
+  presenter (1024x768, healthy up to that point), then an immediate
+  X error - `BadMatch (invalid parameter attributes)`, major opcode
+  149, minor opcode 4 - and the app exits. Opcode 149 is DRI3 (verified
+  via `xdpyinfo -queryExtensions`); minor opcode 4 is `FenceFromFD`,
+  DRI3's GPU-sync fence request that Vulkan's X11 presentation path
+  depends on. Different bug from the `wined3d` buffer-resize one above -
+  this one happens specifically under Enlightenment with DXVK active,
+  while that one happened under the previous (Wayland/Smithay) desktop
+  with `wined3d` active, so switching `useVulkan` doesn't dodge this one.
+  Switching to `wined3d` (`useVulkan = false`) avoids the crash but
+  makes framerate noticeably worse - the log showed Wine's own
+  `wow64_map_buffer Doing a copy of a mapped buffer (expect performance
+  issues)` diagnostic, a real overhead inherent to wined3d's 32-bit-on-
+  64-bit OpenGL path that DXVK doesn't have.
+
+  Initially suspected this was specific to the NVIDIA proprietary driver
+  (the GPU that kept showing up in the earlier `libEGL`/dri2 noise on
+  this same system) - this system has an NVIDIA dGPU and an Intel iGPU
+  as separate Vulkan devices, so tried forcing DXVK onto Intel via
+  `DXVK_FILTER_DEVICE_NAME=Intel` (a real DXVK env var, set in `.env` -
+  not something to hardcode into `package.nix`, since it'd force every
+  user of this flake onto "Intel" regardless of their own GPU setup).
+  **Disproven**: confirmed via log (`Creating device: Intel(R) HD
+  Graphics 620 ...`) that DXVK really was running on Intel's standard
+  Mesa driver, and it crashed with the identical `BadMatch`/DRI3
+  `FenceFromFD` error anyway. (Separately, interesting but unrelated:
+  this system's NVIDIA driver, 535.32.1, doesn't support a Vulkan
+  feature DXVK 3.1.1 requires - `khrLoadStoreOpNone` - so DXVK would
+  have skipped it and picked Intel automatically even without the
+  filter.) So this isn't GPU-vendor/driver-specific at all - it's
+  Enlightenment's own compositor/DRI3 handling, full stop, and there's
+  no GPU-selection trick left to try. Not fixable from
+  Wine/DXVK/`package.nix` config. Remaining things to try are all on
+  the Enlightenment side: disable compositing/effects for fullscreen
+  windows, or try windowed mode instead of fullscreen.
+
+### DAO renderer choice tradeoffs, by desktop
+
+`useVulkan` (DXVK, the package default) vs `useVulkan = false`
+(`wined3d`) behaves differently per desktop environment - no single
+choice is known to be bug-free everywhere yet:
+
+| Desktop | DXVK | wined3d |
+| --- | --- | --- |
+| COSMIC (Wayland) | videos fine; cursor fine (was a NixOS-generation issue, not DXVK) | videos broken; resolution-change crash risk |
+| XFCE | videos fine | not specifically tested |
+| Enlightenment (X11) | crashes outright (DRI3 `FenceFromFD`) | videos broken; resolution-change crash; worse performance |
+
+COSMIC and XFCE: use DXVK (the default) - fixes videos, no known
+DXVK-specific issue once the host's NVIDIA offload config is sane (see
+the cursor-offset entry above). Enlightenment: currently no good option
+- DXVK crashes on launch, `wined3d` avoids that but hits the
+video-positioning bug and the resolution-change crash. If Enlightenment
+support matters, that's the next thing to actually resolve rather than
+work around.
 
 ## Open / unverified
 
