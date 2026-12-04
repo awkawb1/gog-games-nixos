@@ -1,5 +1,4 @@
-#!/usr/bin/env nix-shell
-#!nix-shell -i python3 -p python3
+#!/usr/bin/env python3
 """Update Dragon Age: Origins' settings directly in DragonAge.ini.
 
 Rather than going through DAOriginsConfig.exe or the in-game menu
@@ -16,13 +15,13 @@ persisted outside the Wine prefix via package.nix's fileMap). Pass
 --run to launch dragon-age-origins first if it's missing, so it gets
 created - the script waits for that run to exit, then proceeds.
 
-Usage: scripts/set-dao-settings.py [--run] Key=Value [Key=Value ...]
+Usage: set-dao-settings [--run] Key=Value [Key=Value ...]
 
 Examples:
-  scripts/set-dao-settings.py ResolutionWidth=1920 ResolutionHeight=1080
-  scripts/set-dao-settings.py FullScreen=0
-  scripts/set-dao-settings.py DisableAspectRatioCorrection=1
-  scripts/set-dao-settings.py --run FullScreen=0
+  set-dao-settings ResolutionWidth=1920 ResolutionHeight=1080
+  set-dao-settings FullScreen=0
+  set-dao-settings DisableAspectRatioCorrection=1
+  set-dao-settings --run FullScreen=0
 
 Known useful keys (see DragonAge.ini's [VideoOptions]/[Movies] sections
 for the full list):
@@ -74,12 +73,12 @@ def cyan(text: str) -> str:
 def usage(message: str | None = None) -> None:
     if message:
         print(f"error: {message}", file=sys.stderr)
-    print(f"Usage: {sys.argv[0]} [--run] Key=Value [Key=Value ...]", file=sys.stderr)
+    print(f"Usage: {Path(sys.argv[0]).name} [--run] Key=Value [Key=Value ...]", file=sys.stderr)
     sys.exit(1)
 
 
 def print_help() -> None:
-    script = sys.argv[0]
+    script = Path(sys.argv[0]).name
     print(bold("Update Dragon Age: Origins' settings directly in DragonAge.ini."))
     print()
     print("Rather than going through DAOriginsConfig.exe or the in-game menu")

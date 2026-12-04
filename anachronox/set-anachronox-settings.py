@@ -1,5 +1,4 @@
-#!/usr/bin/env nix-shell
-#!nix-shell -i python3 -p python3
+#!/usr/bin/env python3
 """Update Anachronox's settings directly in its settings.cfg files.
 
 Rather than going through the in-game menu (and rather than hardcoding
@@ -23,12 +22,12 @@ package.nix's fileMap). Pass --run to launch anachronox first if it's
 missing, so it gets created - the script waits for that run to exit,
 then proceeds.
 
-Usage: scripts/set-anachronox-settings.py [--run] Key=Value [Key=Value ...]
+Usage: set-anachronox-settings [--run] Key=Value [Key=Value ...]
 
 Examples:
-  scripts/set-anachronox-settings.py u_vid_fullscreen=0
-  scripts/set-anachronox-settings.py u_gl_gamma=1.0 u_msound_mastervolume=0.8
-  scripts/set-anachronox-settings.py --run u_vid_fullscreen=0
+  set-anachronox-settings u_vid_fullscreen=0
+  set-anachronox-settings u_gl_gamma=1.0 u_msound_mastervolume=0.8
+  set-anachronox-settings --run u_vid_fullscreen=0
 
 Known useful keys (see GLOBAL/settings.cfg for the full list):
   u_vid_fullscreen (0/1), u_gl_mode, gl_driver
@@ -81,12 +80,12 @@ def cyan(text: str) -> str:
 def usage(message: str | None = None) -> None:
     if message:
         print(f"error: {message}", file=sys.stderr)
-    print(f"Usage: {sys.argv[0]} [--run] Key=Value [Key=Value ...]", file=sys.stderr)
+    print(f"Usage: {Path(sys.argv[0]).name} [--run] Key=Value [Key=Value ...]", file=sys.stderr)
     sys.exit(1)
 
 
 def print_help() -> None:
-    script = sys.argv[0]
+    script = Path(sys.argv[0]).name
     print(bold("Update Anachronox's settings directly in its settings.cfg files."))
     print()
     print("Rather than going through the in-game menu (and rather than hardcoding")

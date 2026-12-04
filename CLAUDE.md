@@ -66,6 +66,12 @@ the Nix build sandbox. Instead, each package defers to **first run**:
   files - it never runs the original Windows `.exe`, so (unlike RCT3)
   there's no executable-name ambiguity to worry about.
 
+A game's own settings-editing script (e.g. `set-dao-settings.py`)
+lives next to its `package.nix`, not in `scripts/` (repo-wide tooling
+like `cleanup-failed-runs.sh` only) - `installPhase` installs it into
+that game's own `$out/bin/set-<game>-settings`, alongside the launcher
+symlink, so it's part of the derivation rather than a standalone file.
+
 This flake targets Wayland - defaults (e.g. `anachronox`'s
 `graphicsDriver = "prefer-wayland"`) are chosen for a Wayland session
 first. When a game needs a different value under X11, document the

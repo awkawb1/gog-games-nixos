@@ -39,9 +39,9 @@ cleanup *args:
 # Set DAO's display settings in DragonAge.ini (no args for help)
 [group('maintenance')]
 set-dao-settings *args:
-    ./scripts/set-dao-settings.py {{ args }}
+    nix shell .#dao -c set-dao-settings {{ args }}
 
 # Set Anachronox's cvars in its settings.cfg files (no args for help)
 [group('maintenance')]
 set-anachronox-settings *args:
-    ./scripts/set-anachronox-settings.py {{ args }}
+    nix shell .#anachronox -c set-anachronox-settings {{ args }}

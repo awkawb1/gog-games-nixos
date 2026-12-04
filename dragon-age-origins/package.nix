@@ -5,6 +5,7 @@
   lgogdownloader,
   xdg-utils,
   gamemode,
+  python3,
   enableVulkan ? true,
   cliInstall ? true,
 }:
@@ -27,6 +28,7 @@ erosanixLib.mkWindowsAppNoCC rec {
     lgogdownloader
     xdg-utils
     gamemode
+    python3
   ];
 
   # Runs the first time the launcher is executed (not during `nix build`),
@@ -156,6 +158,7 @@ erosanixLib.mkWindowsAppNoCC rec {
   installPhase = ''
     runHook preInstall
     ln -s $out/bin/.launcher $out/bin/${pname}
+    install -Dm755 ${./set-dao-settings.py} $out/bin/set-dao-settings
     runHook postInstall
   '';
 

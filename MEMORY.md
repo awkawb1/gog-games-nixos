@@ -66,7 +66,7 @@ learned or resolved; prune entries once they're no longer relevant.
   wined3d**: turned out to be a `wined3d` rendering bug, not the
   native-Windows aspect-ratio bug this was first assumed to be. Ruled
   out `DisableAspectRatioCorrection=1` AND windowed mode via real tests
-  (`scripts/set-dao-settings.py` can still set either, just not a fix
+  (`set-dao-settings.py` can still set either, just not a fix
   for this). Confirmed fixed by switching to DXVK (`enableVulkan = true`,
   the package's default) - tested working on both COSMIC and XFCE. Not
   yet tested on Enlightenment, where DXVK is known to crash outright
@@ -200,7 +200,7 @@ work around.
   Format is Quake-II-style `set name "value"` lines, not DAO's ini
   `Key=Value`. Persisted via `fileMap` to
   `~/.local/share/anachronox/save`; editable directly with
-  `scripts/set-anachronox-settings.py` (`just set-anachronox-settings`).
+  `set-anachronox-settings.py` (`just set-anachronox-settings`).
 
 ## Workflow conventions
 
@@ -239,19 +239,24 @@ work around.
   any `[Registry]`/`[Run]` script logic the installer might depend on;
   safe for RCT2 only because OpenRCT2 never touches Windows registry
   state.
-- `scripts/set-dao-settings.py` (originally a bash script) takes
-  generic `Key=Value` args matching `DragonAge.ini`'s own key names,
-  rather than a hand-mapped flag per setting (`fullscreen`, `fix-video`,
-  etc.) - the flag approach doesn't scale to covering every setting in
-  the file. Rewritten from bash to Python specifically for this: sed's
-  `/` delimiter breaks on values containing a slash or other
-  regex-special character, which a generic by-value-content interface
-  would eventually hit. Uses a `#!/usr/bin/env nix-shell` /
-  `#!nix-shell -i python3 -p python3` shebang rather than assuming
-  system Python exists (this is a NixOS machine with no Python
-  installed globally) - also added `pkgs.python3` to the root
-  `devShell` so it's directly on `$PATH` inside `nix develop` too,
-  without needing the shebang's own nix-shell layer.
+- `dragon-age-origins/set-dao-settings.py` (originally a bash script)
+  takes generic `Key=Value` args matching `DragonAge.ini`'s own key
+  names, rather than a hand-mapped flag per setting (`fullscreen`,
+  `fix-video`, etc.) - the flag approach doesn't scale to covering
+  every setting in the file. Rewritten from bash to Python specifically
+  for this: sed's `/` delimiter breaks on values containing a slash or
+  other regex-special character, which a generic by-value-content
+  interface would eventually hit.
+- Settings scripts (`set-dao-settings.py`, `set-anachronox-settings.py`)
+  live next to their game's `package.nix`, not in `scripts/` (which is
+  for repo-wide tooling like `cleanup-failed-runs.sh`), and are built
+  into that game's own derivation - `installPhase` installs each as
+  `$out/bin/set-<game>-settings` alongside the launcher symlink, with a
+  plain `#!/usr/bin/env python3` shebang that `python3` in `buildInputs`
+  lets stdenv's `patchShebangs` rewrite to an exact store path. The
+  `set-*-settings` justfile recipes run them via `nix shell .#<game> -c
+  set-<game>-settings ...` rather than calling the file directly, since
+  they're no longer standalone scripts outside the Nix store.
 - Flake attribute names (`packages.${system}.*`/`apps.${system}.*` in
   `flake.nix`) are the same short nicknames used everywhere else (`dao`,
   `rct2`, `rct3`, `anachronox`), not the packages' own descriptive
