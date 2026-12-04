@@ -271,3 +271,17 @@ work around.
   `{{game}}` straight through to `nix run .#{{game}}` with no mapping
   anywhere. When adding a new game, use its nickname as both the flake
   attribute and the justfile recipe name from the start.
+- Desktop entries (`.desktop` files, for app-launcher menus) are added
+  in `flake.nix` via a `mkDesktopEntry` helper (`symlinkJoin` +
+  `pkgs.makeDesktopItem`), not in each game's `package.nix` - keeps
+  install/run logic separate from this purely cosmetic, uniform-shape
+  concern, and matches `flake.nix` already being "the only place that
+  wires a game's package to its attribute name" per `CLAUDE.md`. Every
+  game's icon is the generic `applications-games` placeholder, since
+  the GOG installer (and whatever icon it bundles) isn't fetched until
+  first run, not at `nix build` time - there's nothing redistributable
+  to point `Icon` at yet. The entries only show up in a launcher once
+  the package is actually installed into a profile
+  (`environment.systemPackages`, `nix profile install`, ...) - `nix
+  run`/`nix build` alone don't register anything, since `Exec=` is a
+  bare command name relying on `$PATH`.

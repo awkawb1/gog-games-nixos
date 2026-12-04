@@ -45,6 +45,21 @@ for a narrower trace, or `+all` for everything. These `*.log` files are
 gitignored, so there's always just the one known, overwritten-each-time
 log per game instead of piling up timestamped ones to clean up by hand.
 
+## Desktop entries
+
+Every package ships a `.desktop` entry (`flake.nix`'s `mkDesktopEntry`
+merges one in via `symlinkJoin`/`makeDesktopItem`, on top of the
+package's own `$out/bin`), so each game shows up in your desktop's
+app launcher/menu - but only once the package is actually installed
+into a profile (`environment.systemPackages`, `home.packages`, `nix
+profile install`, ...); `nix run`/`nix build` alone won't register it
+anywhere, since the `Exec=` line is a bare command name that needs to
+already be on `$PATH`. The icon is the generic `applications-games`
+placeholder for all four - the GOG installer (and whatever icon it
+carries) isn't fetched until first run, not at `nix build` time, so
+there's no redistributable game-specific icon available to point at
+here.
+
 ## Using this flake as an input
 
 `packages.${system}.<name>` and `apps.${system}.<name>` are normal
@@ -88,7 +103,9 @@ a consuming flake, only the packages/apps themselves are.
    runnable) in the root `flake.nix`, keyed by its short nickname (e.g.
    `dao`, not `dragon-age-origins`) - `just debug` and the other
    justfile recipes assume the flake attribute name and the nickname
-   are the same thing, with no separate mapping anywhere.
+   are the same thing, with no separate mapping anywhere. Wrap it in
+   `mkDesktopEntry` (same file) for a `.desktop` entry, matching the
+   existing four.
 3. Add a row to the table above, and a recipe to the justfile.
 
 GOG installer files (`.exe`/`.bin`) are never committed here - every

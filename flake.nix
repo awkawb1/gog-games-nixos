@@ -18,18 +18,88 @@
         config.allowUnfree = true;
       };
       erosanixLib = erosanix.lib.${system};
+
+      # Adds a .desktop entry (so the game shows up in app launchers) to an
+      # existing package, without changing its $out/bin/* - symlinkJoin
+      # merges the package's own outputs with a makeDesktopItem derivation.
+      # `icon` isn't set per-game: the GOG installer (and any icon it
+      # carries) isn't fetched until first run, not at `nix build` time, so
+      # there's no redistributable game-specific icon available here to
+      # point at - every entry falls back to the generic "applications-games"
+      # icon most icon themes ship.
+      mkDesktopEntry =
+        {
+          name,
+          pkg,
+          exec,
+          desktopName,
+          comment,
+          categories,
+        }:
+        pkgs.symlinkJoin {
+          inherit name;
+          paths = [
+            pkg
+            (pkgs.makeDesktopItem {
+              inherit name exec comment categories;
+              desktopName = desktopName;
+              icon = "applications-games";
+            })
+          ];
+          meta = pkg.meta;
+        };
     in
     {
       packages.${system} = {
-        dao = pkgs.callPackage ./dragon-age-origins/package.nix {
-          inherit erosanixLib;
+        dao = mkDesktopEntry {
+          name = "dao";
+          pkg = pkgs.callPackage ./dragon-age-origins/package.nix {
+            inherit erosanixLib;
+          };
+          exec = "dragon-age-origins";
+          desktopName = "Dragon Age: Origins";
+          comment = "Dragon Age: Origins - Ultimate Edition (GOG)";
+          categories = [
+            "Game"
+            "RolePlaying"
+          ];
         };
-        rct2 = pkgs.callPackage ./rollercoaster-tycoon/rct2/package.nix { };
-        rct3 = pkgs.callPackage ./rollercoaster-tycoon/rct3/package.nix {
-          inherit erosanixLib;
+        rct2 = mkDesktopEntry {
+          name = "rct2";
+          pkg = pkgs.callPackage ./rollercoaster-tycoon/rct2/package.nix { };
+          exec = "openrct2";
+          desktopName = "RollerCoaster Tycoon 2";
+          comment = "RollerCoaster Tycoon 2: Triple Thrill Pack (GOG)";
+          categories = [
+            "Game"
+            "Simulation"
+          ];
         };
-        anachronox = pkgs.callPackage ./anachronox/package.nix {
-          inherit erosanixLib;
+        rct3 = mkDesktopEntry {
+          name = "rct3";
+          pkg = pkgs.callPackage ./rollercoaster-tycoon/rct3/package.nix {
+            inherit erosanixLib;
+          };
+          exec = "rollercoaster-tycoon-3";
+          desktopName = "RollerCoaster Tycoon 3";
+          comment = "RollerCoaster Tycoon 3: Complete Edition (GOG)";
+          categories = [
+            "Game"
+            "Simulation"
+          ];
+        };
+        anachronox = mkDesktopEntry {
+          name = "anachronox";
+          pkg = pkgs.callPackage ./anachronox/package.nix {
+            inherit erosanixLib;
+          };
+          exec = "anachronox";
+          desktopName = "Anachronox";
+          comment = "Anachronox (GOG)";
+          categories = [
+            "Game"
+            "RolePlaying"
+          ];
         };
         default = self.packages.${system}.dao;
       };

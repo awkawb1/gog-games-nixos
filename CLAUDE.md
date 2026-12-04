@@ -42,7 +42,13 @@ install/run logic lives in its own `package.nix` under a subdirectory
 (`dragon-age-origins/`, or grouped under a series parent like
 `rollercoaster-tycoon/{rct2,rct3}/`), `callPackage`-style. `flake.nix` is
 the only place that wires a game's package to its attribute name and
-`bin/` entry point - check it when adding or renaming a game.
+`bin/` entry point - check it when adding or renaming a game. Each
+package is also wrapped there (`mkDesktopEntry`) with a `.desktop`
+entry via `symlinkJoin`/`pkgs.makeDesktopItem`, layered on top of the
+package's own `$out/bin` rather than baked into `package.nix` - `Icon`
+is a generic placeholder for all of them since no game-specific icon
+exists at `nix build` time (the GOG installer isn't fetched until
+first run).
 
 GOG installer files (`.exe`/`.bin`) are never fetched during `nix
 build` - GOG downloads need an authenticated session, which doesn't fit
