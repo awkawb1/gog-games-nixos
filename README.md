@@ -45,6 +45,39 @@ for a narrower trace, or `+all` for everything. These `*.log` files are
 gitignored, so there's always just the one known, overwritten-each-time
 log per game instead of piling up timestamped ones to clean up by hand.
 
+## Using this flake as an input
+
+`packages.${system}.<name>` and `apps.${system}.<name>` are normal
+flake outputs, so another flake can depend on this repo instead of
+cloning it:
+
+```nix
+{
+  inputs.gog-games-nixos.url = "git+https://gitea.awkawb.cloud/awkawb/gog-games-nixos.git";
+
+  outputs = { self, nixpkgs, gog-games-nixos, ... }: {
+    # e.g. in a NixOS config:
+    environment.systemPackages = [
+      gog-games-nixos.packages.${system}.dao
+    ];
+  };
+}
+```
+
+or run one directly without installing it:
+
+```
+nix run git+https://gitea.awkawb.cloud/awkawb/gog-games-nixos.git#dao
+```
+
+The packages behave exactly the same as running them from this repo
+directly - GOG installer files still aren't fetched until first run
+(see "Games" above), and the same env vars
+(`GOG_LOGIN_METHOD`/`<GAME>_INSTALLER_DIR`) still apply. The `justfile`
+recipes (`debug`, `cleanup`, `set-dao-settings`, ...) are this repo's
+own convenience wrappers, not flake outputs - they aren't available to
+a consuming flake, only the packages/apps themselves are.
+
 ## Adding a new game
 
 1. Create a subdirectory with a `package.nix` (`callPackage`-style,
