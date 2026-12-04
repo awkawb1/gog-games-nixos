@@ -6,6 +6,7 @@
   xdg-utils,
   gamemode,
   graphicsDriver ? "prefer-wayland",
+  cliInstall ? true,
 }:
 let
   # GOG's product slug for "Anachronox" (product id 1207659012),
@@ -39,6 +40,11 @@ erosanixLib.mkWindowsAppNoCC rec {
   # download) instead of fetching it again, set ANACHRONOX_INSTALLER_DIR
   # to the directory containing setup_anachronox*.exe; lgogdownloader is
   # skipped entirely in that case.
+  #
+  # cliInstall (default true) runs the installer with /silent /nogui, so
+  # the whole install is unattended with no installer GUI. Set to false
+  # to watch/click through the installer's own wizard instead - useful
+  # for debugging an install gone wrong.
   winAppInstall = ''
     GAME_DIR="$WINEPREFIX/drive_c/${installDir}"
 
@@ -106,7 +112,7 @@ erosanixLib.mkWindowsAppNoCC rec {
       # elsewhere in this repo - this GOG release predates GOG's later
       # standardization on Inno Setup, so it's a different installer
       # technology.
-      $WINE "$installer" /silent /nogui
+      ${if cliInstall then ''$WINE "$installer" /silent /nogui'' else ''$WINE "$installer"''}
       wineserver -w
 
       if [ ! -f "$GAME_DIR/anox.exe" ]; then

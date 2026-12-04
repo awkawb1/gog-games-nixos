@@ -6,6 +6,7 @@
   xdg-utils,
   gamemode,
   enableVulkan ? true,
+  cliInstall ? true,
 }:
 let
   # GOG's product slug for "RollerCoaster Tycoon 3: Complete Edition"
@@ -44,6 +45,11 @@ erosanixLib.mkWindowsAppNoCC rec {
   # download) instead of fetching it again, set RCT3_INSTALLER_DIR to the
   # directory containing setup_rollercoaster_tycoon_3*.exe; lgogdownloader
   # is skipped entirely in that case.
+  #
+  # cliInstall (default true) runs the installer with /SUPPRESSMSGBOXES
+  # /VERYSILENT, so the whole install is unattended with no installer
+  # GUI. Set to false to watch/click through the installer's own wizard
+  # instead - useful for debugging an install gone wrong.
   winAppInstall = ''
     GAMES_ROOT="$WINEPREFIX/drive_c/${gamesRoot}"
 
@@ -117,7 +123,12 @@ erosanixLib.mkWindowsAppNoCC rec {
         fi
       fi
 
-      $WINE "$installer" /SP- /SUPPRESSMSGBOXES /VERYSILENT
+      ${
+        if cliInstall then
+          ''$WINE "$installer" /SP- /SUPPRESSMSGBOXES /VERYSILENT''
+        else
+          ''$WINE "$installer" /SP-''
+      }
       wineserver -w
 
       gameExe=$(findGameExe | head -n1)

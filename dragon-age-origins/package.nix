@@ -6,6 +6,7 @@
   xdg-utils,
   gamemode,
   enableVulkan ? true,
+  cliInstall ? true,
 }:
 let
   # GOG's product slug for "Dragon Age: Origins". The Ultimate Edition
@@ -39,6 +40,11 @@ erosanixLib.mkWindowsAppNoCC rec {
   # download) instead of fetching them again, set DAO_INSTALLER_DIR to the
   # directory containing the setup_dragon_age_origins*.exe and its .bin
   # parts; lgogdownloader is skipped entirely in that case.
+  #
+  # cliInstall (default true) runs the installer with /SUPPRESSMSGBOXES
+  # /VERYSILENT, so the whole install is unattended with no installer
+  # GUI. Set to false to watch/click through the installer's own wizard
+  # instead - useful for debugging an install gone wrong.
   winAppInstall = ''
     GAME_DIR="$WINEPREFIX/drive_c/${installDir}"
 
@@ -109,7 +115,12 @@ erosanixLib.mkWindowsAppNoCC rec {
         fi
       fi
 
-      $WINE "$installer" /SP- /SUPPRESSMSGBOXES /VERYSILENT
+      ${
+        if cliInstall then
+          ''$WINE "$installer" /SP- /SUPPRESSMSGBOXES /VERYSILENT''
+        else
+          ''$WINE "$installer" /SP-''
+      }
       wineserver -w
 
       if [ ! -f "$GAME_DIR/DAOriginsLauncher.exe" ]; then

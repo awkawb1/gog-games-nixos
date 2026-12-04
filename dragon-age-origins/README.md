@@ -77,6 +77,11 @@ Wine bottle itself is torn down after each run.
   (OpenGL translation) instead, edit `flake.nix`'s `callPackage` call
   for `dao` to add `enableVulkan = false;` (it isn't passed through
   there currently, so the package's own default applies).
+- The install is fully unattended by default (`cliInstall = true`,
+  `package.nix`) - no installer GUI appears. To watch/click through the
+  installer's own wizard instead (e.g. to debug an install gone wrong),
+  edit `flake.nix`'s `callPackage` call for `dao` to add
+  `cliInstall = false;`.
 - To nuke a broken install and reinstall from scratch:
   `rm -rf ~/.cache/mkWindowsApp`.
 - Garbage-collecting the cached Wine layers:
