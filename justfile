@@ -26,7 +26,7 @@ rct3:
 anachronox:
     nix run .#anachronox
 
-# Run any game, logged to <game>.log (gitignored) - pass a WINEDEBUG value to trace wine
+# Run any game, logged to <game>.log (gitignored) - pass WINEDEBUG to trace wine
 [group('games')]
 debug game winedebug="":
     WINEDEBUG="{{winedebug}}" nix run ".#{{game}}" 2>&1 | tee "{{game}}.log"
@@ -40,3 +40,8 @@ cleanup *args:
 [group('maintenance')]
 set-dao-settings *args:
     ./scripts/set-dao-settings.py {{ args }}
+
+# Set Anachronox's cvars in its settings.cfg files (no args for help)
+[group('maintenance')]
+set-anachronox-settings *args:
+    ./scripts/set-anachronox-settings.py {{ args }}

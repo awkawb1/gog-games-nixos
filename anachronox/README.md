@@ -77,10 +77,20 @@ required (even an empty/all-commented-out one) - see the root README.
   compositor (e.g. forcing XWayland) and need the old behavior back,
   edit `flake.nix`'s `callPackage` call for `anachronox` to add
   `graphicsDriver = "auto";`.
-- Save persistence (`fileMap`) isn't wired up yet - unlike
-  `dao`, where saves survive in
-  `~/.local/share/dragon-age-origins/saves`. Where this engine actually
-  writes saves/settings hasn't been checked against a real install.
+- Saves and settings both live under `anoxdata/SAVE` (confirmed against
+  a real run) and are persisted to `~/.local/share/anachronox/save` via
+  `fileMap`, same as `dao`'s saves. Settings are cvars in two
+  `settings.cfg` files - `GLOBAL/` (video/audio, e.g.
+  `u_vid_fullscreen`) and `<username>/` (input/camera) - editable
+  directly with `just set-anachronox-settings`, by cvar name, without
+  going through the in-game menu:
+  ```
+  just set-anachronox-settings u_vid_fullscreen=0
+  ```
+  Run with no args for help. Requires the game to have been run at
+  least once already, so the files exist - pass `--run` to launch it
+  first if it hasn't been (e.g.
+  `just set-anachronox-settings --run u_vid_fullscreen=0`).
 - To nuke a broken install and reinstall from scratch:
   `rm -rf ~/.cache/mkWindowsApp`.
 - If a run gets killed or crashes mid-install/mid-run, its wine

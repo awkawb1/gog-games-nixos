@@ -188,8 +188,15 @@ work around.
   yet. If the installer hangs or doesn't actually go silent, this is
   the first thing to check; it may turn out to need the Inno Setup
   flags after all, or something else entirely.
-- **Anachronox save/settings location**: not wired up (no `fileMap`),
-  same gap as RCT3 - needs a real run to find where it writes saves.
+- **Anachronox save/settings location - resolved**: confirmed via a
+  real run. Both saves and settings live under `anoxdata/SAVE` inside
+  the install dir, split into `GLOBAL/settings.cfg` (video/audio cvars,
+  e.g. `u_vid_fullscreen`) and `<username>/settings.cfg` (input/camera
+  cvars, `<username>` = plain `$USER`), plus `GLOBAL/anoxsave999.sav`.
+  Format is Quake-II-style `set name "value"` lines, not DAO's ini
+  `Key=Value`. Persisted via `fileMap` to
+  `~/.local/share/anachronox/save`; editable directly with
+  `scripts/set-anachronox-settings.py` (`just set-anachronox-settings`).
 
 ## Workflow conventions
 

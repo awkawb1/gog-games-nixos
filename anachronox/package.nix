@@ -139,6 +139,16 @@ erosanixLib.mkWindowsAppNoCC rec {
   # this ever needs to be forced back to "auto" for comparison.
   inherit graphicsDriver;
 
+  # Saves and settings are both written at runtime under anoxdata/SAVE -
+  # confirmed via a real run: GLOBAL/settings.cfg (video/audio cvars,
+  # e.g. u_vid_fullscreen) and GLOBAL/anoxsave999.sav live next to a
+  # per-username subdir (<linux $USER>/settings.cfg, input/camera cvars).
+  # Mapping the whole SAVE dir, not just one file, persists both past
+  # the ephemeral Wine bottle being torn down.
+  fileMap = {
+    "$HOME/.local/share/anachronox/save" = "drive_c/${installDir}/anoxdata/SAVE";
+  };
+
   inhibitIdle = true;
 
   installPhase = ''
