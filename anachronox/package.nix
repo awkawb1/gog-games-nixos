@@ -5,6 +5,7 @@
   lgogdownloader,
   xdg-utils,
   gamemode,
+  graphicsDriver ? "prefer-wayland",
 }:
 let
   # GOG's product slug for "Anachronox" (product id 1207659012),
@@ -118,6 +119,19 @@ erosanixLib.mkWindowsAppNoCC rec {
     cd "$WINEPREFIX/drive_c/${installDir}"
     gamemoderun $WINE anox.exe "$ARGS"
   '';
+
+  # The game's "fullscreen" is really an old resolution-switch trick
+  # (drop the X display to 640x480, open a same-sized window at 0,0)
+  # that XWayland doesn't honor properly - the compositor doesn't
+  # actually resize, so the window ends up small/mispositioned instead
+  # of covering the screen. Wine's native Wayland driver handles
+  # fullscreen via real Wayland protocols instead, so prefer it
+  # whenever Wayland is available; falls back to x11drv under a plain
+  # X11 session (WAYLAND_DISPLAY unset) either way. Override via
+  # flake.nix's callPackage call for `anachronox` (valid values: "auto",
+  # "wayland", "prefer-wayland" - see erosanix's mkWindowsAppNoCC) if
+  # this ever needs to be forced back to "auto" for comparison.
+  inherit graphicsDriver;
 
   inhibitIdle = true;
 

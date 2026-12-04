@@ -61,6 +61,18 @@ required (even an empty/all-commented-out one) - see the root README.
   wouldn't apply anyway.
 - Runs under [GameMode](https://github.com/FeralInteractive/gamemode)
   (`gamemoderun`) for better CPU/GPU performance while playing.
+- This flake targets Wayland - `package.nix` defaults `graphicsDriver`
+  to `"prefer-wayland"`, so Wine uses its native Wayland driver instead
+  of XWayland whenever `WAYLAND_DISPLAY` is set. This matters because
+  the game's "fullscreen" is really an old resolution-switch trick (drop
+  the display to 640x480, size the window to match) that XWayland
+  doesn't honor - the compositor doesn't actually resize, so the window
+  ends up small/mispositioned instead of covering the screen. On a
+  plain X11 session (no `WAYLAND_DISPLAY`), this setting is a no-op and
+  Wine picks `x11drv` either way. If you're on X11 under a Wayland
+  compositor (e.g. forcing XWayland) and need the old behavior back,
+  edit `flake.nix`'s `callPackage` call for `anachronox` to add
+  `graphicsDriver = "auto";`.
 - Save persistence (`fileMap`) isn't wired up yet - unlike
   `dao`, where saves survive in
   `~/.local/share/dragon-age-origins/saves`. Where this engine actually

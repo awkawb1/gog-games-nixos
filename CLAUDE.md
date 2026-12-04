@@ -66,6 +66,13 @@ the Nix build sandbox. Instead, each package defers to **first run**:
   files - it never runs the original Windows `.exe`, so (unlike RCT3)
   there's no executable-name ambiguity to worry about.
 
+This flake targets Wayland - defaults (e.g. `anachronox`'s
+`graphicsDriver = "prefer-wayland"`) are chosen for a Wayland session
+first. When a game needs a different value under X11, document the
+override (what to set, and where - usually `flake.nix`'s `callPackage`
+call for that game) in the game's own `README.md` rather than changing
+the default, so Wayland stays the out-of-the-box experience.
+
 Every game follows the same env-var convention for GOG auth and
 sideloading, documented in the root `.env.example`:
 - `GOG_LOGIN_METHOD=cli|browser` - picks `lgogdownloader`'s login flow.
