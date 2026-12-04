@@ -67,7 +67,7 @@ learned or resolved; prune entries once they're no longer relevant.
   native-Windows aspect-ratio bug this was first assumed to be. Ruled
   out `DisableAspectRatioCorrection=1` AND windowed mode via real tests
   (`scripts/set-dao-settings.py` can still set either, just not a fix
-  for this). Confirmed fixed by switching to DXVK (`useVulkan = true`,
+  for this). Confirmed fixed by switching to DXVK (`enableVulkan = true`,
   the package's default) - tested working on both COSMIC and XFCE. Not
   yet tested on Enlightenment, where DXVK is known to crash outright
   (see below) - so this bug and that crash currently fight each other
@@ -77,14 +77,14 @@ learned or resolved; prune entries once they're no longer relevant.
   `wined3d_swapchain_resize_buffers Something's still holding back
   buffer 0` right at the crash - a known class of `wined3d` OpenGL
   backend bug (buffer-resize-on-device-reset), not fixable from
-  `package.nix`. Hit after someone set `useVulkan = false` for
+  `package.nix`. Hit after someone set `enableVulkan = false` for
   `dao` in `flake.nix`, forcing `wined3d`/OpenGL instead
   of the package's default DXVK. Also saw `libEGL: failed to create
   dri2 screen` on an NVIDIA GPU (`10de:134e`), suggesting the GL/EGL
   path was already degraded on that system independent of this bug.
-  Fixed by reverting to the default `useVulkan = true` (DXVK) - its
+  Fixed by reverting to the default `enableVulkan = true` (DXVK) - its
   Vulkan-based device-reset handling doesn't share this bug and skips
-  the Mesa GL/EGL path entirely. If `useVulkan = false` is ever set
+  the Mesa GL/EGL path entirely. If `enableVulkan = false` is ever set
   again, expect this to resurface.
 
 ## Environment quirks (not fixable from package.nix)
@@ -118,8 +118,8 @@ learned or resolved; prune entries once they're no longer relevant.
   depends on. Different bug from the `wined3d` buffer-resize one above -
   this one happens specifically under Enlightenment with DXVK active,
   while that one happened under the previous (Wayland/Smithay) desktop
-  with `wined3d` active, so switching `useVulkan` doesn't dodge this one.
-  Switching to `wined3d` (`useVulkan = false`) avoids the crash but
+  with `wined3d` active, so switching `enableVulkan` doesn't dodge this one.
+  Switching to `wined3d` (`enableVulkan = false`) avoids the crash but
   makes framerate noticeably worse - the log showed Wine's own
   `wow64_map_buffer Doing a copy of a mapped buffer (expect performance
   issues)` diagnostic, a real overhead inherent to wined3d's 32-bit-on-
@@ -148,7 +148,7 @@ learned or resolved; prune entries once they're no longer relevant.
 
 ### DAO renderer choice tradeoffs, by desktop
 
-`useVulkan` (DXVK, the package default) vs `useVulkan = false`
+`enableVulkan` (DXVK, the package default) vs `enableVulkan = false`
 (`wined3d`) behaves differently per desktop environment - no single
 choice is known to be bug-free everywhere yet:
 

@@ -5,7 +5,7 @@
   lgogdownloader,
   xdg-utils,
   gamemode,
-  useVulkan ? true,
+  enableVulkan ? true,
 }:
 let
   # GOG's product slug for "Dragon Age: Origins". The Ultimate Edition
@@ -132,7 +132,7 @@ erosanixLib.mkWindowsAppNoCC rec {
 
   # DXVK; the Lutris community install doesn't use it, but it's a safe,
   # widely-recommended win for this DX9 game. Flip to false for wined3d.
-  enableVulkan = useVulkan;
+  inherit enableVulkan;
 
   # Saves/settings are written at runtime into the ephemeral Wine
   # bottle and would otherwise be discarded when the game exits.

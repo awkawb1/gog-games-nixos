@@ -60,12 +60,11 @@ empty/all-commented-out one) - see the root README.
   processes and FUSE mount can be left running in the background. Run
   `just cleanup` (or `scripts/cleanup-failed-runs.sh` at the repo root)
   to find and tear down anything orphaned.
-- DXVK is **on** by default - `package.nix` takes a `useVulkan`
-  argument (default `true`), wired to `enableVulkan`. To fall back to
-  Wine's built-in `wined3d` (OpenGL translation) instead, edit
-  `flake.nix`'s `callPackage` call for `rct3` to add
-  `useVulkan = false;` (it isn't passed through there currently, so the
-  package's own default applies).
+- DXVK is **on** by default - `package.nix` takes an `enableVulkan`
+  argument (default `true`). To fall back to Wine's built-in `wined3d`
+  (OpenGL translation) instead, edit `flake.nix`'s `callPackage` call
+  for `rct3` to add `enableVulkan = false;` (it isn't passed through
+  there currently, so the package's own default applies).
 
 ## Known gaps
 
