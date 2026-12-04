@@ -182,12 +182,16 @@ work around.
   `rollercoaster-tycoon/rct3/README.md`.
 - Neither gap can be resolved without someone actually running
   `rct3` to completion and reporting back what's there.
-- **Anachronox install flags**: written entirely from Lutris's
-  community install script (`/silent /nogui` instead of the Inno Setup
-  `/VERYSILENT /SUPPRESSMSGBOXES` used for DAO/RCT3) - not run for real
-  yet. If the installer hangs or doesn't actually go silent, this is
-  the first thing to check; it may turn out to need the Inno Setup
-  flags after all, or something else entirely.
+- **Anachronox install flags - resolved**: originally written entirely
+  from Lutris's community install script (`/silent /nogui`), on the
+  assumption this GOG release predates Inno Setup. A real run showed
+  otherwise - the install dir has `unins000.ini` (an Inno Setup
+  uninstaller artifact) alongside GOG's newer Galaxy Client Technology
+  helper (`GCT Setup.exe`), so switched to the same `/SUPPRESSMSGBOXES
+  /VERYSILENT` switches used for DAO/RCT3; confirmed working on a real
+  run (installs silently, `anox.exe` launches). `cliInstall` (default
+  `true`, `package.nix`) wraps this flag choice so it can be turned off
+  to watch the installer's own wizard instead.
 - **Anachronox save/settings location - resolved**: confirmed via a
   real run. Both saves and settings live under `anoxdata/SAVE` inside
   the install dir, split into `GLOBAL/settings.cfg` (video/audio cvars,

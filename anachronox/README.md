@@ -50,15 +50,15 @@ required (even an empty/all-commented-out one) - see the root README.
 
 - Requires owning the game on GOG.
 - The install is fully unattended by default (`cliInstall = true`,
-  `package.nix`) - no installer GUI appears. Installed with `/silent
-  /nogui`, not the `/VERYSILENT /SUPPRESSMSGBOXES` Inno Setup switches
-  used for `dao` and `rct3` - Lutris's community install script for
-  this game uses those flags instead, since this GOG release predates
-  GOG's later standardization on Inno Setup (it's an older, different
-  installer technology). Not independently verified. To watch/click
-  through the installer's own wizard instead (e.g. to debug an install
-  gone wrong), edit `flake.nix`'s `callPackage` call for `anachronox`
-  to add `cliInstall = false;`.
+  `package.nix`) - no installer GUI appears, using the same Inno Setup
+  `/SUPPRESSMSGBOXES /VERYSILENT` switches as `dao` and `rct3`. Lutris's
+  community install script for this game uses `/silent /nogui` instead,
+  on the assumption this GOG release predates Inno Setup - but a real
+  run shows otherwise (the install dir has `unins000.ini`, an Inno Setup
+  uninstaller artifact, alongside GOG's newer Galaxy Client Technology
+  helper). To watch/click through the installer's own wizard instead
+  (e.g. to debug an install gone wrong), edit `flake.nix`'s
+  `callPackage` call for `anachronox` to add `cliInstall = false;`.
 - No `winetricks` dependencies or DXVK/Vulkan config - Lutris's script
   doesn't call for any, and this is an id Tech 2 (Quake II engine)
   title that predates widespread Direct3D use, so DXVK likely
@@ -98,5 +98,5 @@ required (even an empty/all-commented-out one) - see the root README.
   `just cleanup` (or `scripts/cleanup-failed-runs.sh` at the repo root)
   to find and tear down anything orphaned.
 
-If you hit install or runtime issues, the installer-flag mismatch above
+If you hit a fullscreen/display issue, the `graphicsDriver` note above
 is the most likely cause - worth checking first.

@@ -41,10 +41,10 @@ erosanixLib.mkWindowsAppNoCC rec {
   # to the directory containing setup_anachronox*.exe; lgogdownloader is
   # skipped entirely in that case.
   #
-  # cliInstall (default true) runs the installer with /silent /nogui, so
-  # the whole install is unattended with no installer GUI. Set to false
-  # to watch/click through the installer's own wizard instead - useful
-  # for debugging an install gone wrong.
+  # cliInstall (default true) runs the installer with /SUPPRESSMSGBOXES
+  # /VERYSILENT, so the whole install is unattended with no installer
+  # GUI. Set to false to watch/click through the installer's own wizard
+  # instead - useful for debugging an install gone wrong.
   winAppInstall = ''
     GAME_DIR="$WINEPREFIX/drive_c/${installDir}"
 
@@ -107,12 +107,18 @@ erosanixLib.mkWindowsAppNoCC rec {
         fi
       fi
 
-      # Lutris's community install script uses "/silent /nogui" for this
-      # installer rather than the Inno Setup /VERYSILENT switches used
-      # elsewhere in this repo - this GOG release predates GOG's later
-      # standardization on Inno Setup, so it's a different installer
-      # technology.
-      ${if cliInstall then ''$WINE "$installer" /silent /nogui'' else ''$WINE "$installer"''}
+      # Lutris's community install script uses "/silent /nogui" here,
+      # on the assumption this GOG release predates Inno Setup - but a
+      # real run shows otherwise: the install dir has unins000.ini (an
+      # Inno Setup uninstaller artifact) alongside GOG's newer Galaxy
+      # Client Technology helper (GCT Setup.exe), so it uses the same
+      # Inno Setup switches as DAO/RCT3 after all.
+      ${
+        if cliInstall then
+          ''$WINE "$installer" /SP- /SUPPRESSMSGBOXES /VERYSILENT''
+        else
+          ''$WINE "$installer" /SP-''
+      }
       wineserver -w
 
       if [ ! -f "$GAME_DIR/anox.exe" ]; then
