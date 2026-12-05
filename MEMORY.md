@@ -1,7 +1,7 @@
 # memory.md
 
 Working notes for this repo - decisions, known bugs, and open
-questions that don't belong in `CLAUDE.md` (stable architecture) or a
+questions that don't belong in `AGENTS.md` (stable architecture) or a
 game's own `README.md` (user-facing usage). Update this as things are
 learned or resolved; prune entries once they're no longer relevant.
 
@@ -318,7 +318,7 @@ work around.
   `pkgs.makeDesktopItem`), not in each game's `package.nix` - keeps
   install/run logic separate from this purely cosmetic, uniform-shape
   concern, and matches `flake.nix` already being "the only place that
-  wires a game's package to its attribute name" per `CLAUDE.md`. Every
+  wires a game's package to its attribute name" per `AGENTS.md`. Every
   game's icon is the generic `applications-games` placeholder, since
   the GOG installer (and whatever icon it bundles) isn't fetched until
   first run, not at `nix build` time - there's nothing redistributable
