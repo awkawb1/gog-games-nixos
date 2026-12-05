@@ -149,6 +149,27 @@ learned or resolved; prune entries once they're no longer relevant.
   Wine/DXVK/`package.nix` config. Remaining things to try are all on
   the Enlightenment side: disable compositing/effects for fullscreen
   windows, or try windowed mode instead of fullscreen.
+- **Anachronox can't reach true fullscreen on a modern display, on
+  either driver - not fixable from `package.nix`**: confirmed via a
+  real run plus reading Wine 11.0's source
+  (`dlls/win32u/window.c`'s `is_fullscreen()`). Wine only promotes a
+  window to real fullscreen when its rect exactly covers the
+  monitor's *actual* reported resolution. The engine's built-in
+  resolution presets (`u_gl_mode`, confirmed via the install's
+  `anox_640gl.bat`/`anox_800gl.bat`/`anox_1280gl.bat` launchers) top
+  out at mode `8` (~1280x1024, still 4:3) - never matching a modern
+  widescreen monitor, so the check can never pass on any driver:
+  `waylanddrv` (this flake's default) correctly reports "not
+  fullscreen" and shows an honest small window (raising `u_gl_mode`
+  to `8` made it bigger, confirmed still not fullscreen); `x11drv`
+  under XWayland lets the game fake a shrunk "virtual monitor" via
+  XRandR so Wine *believes* it's fullscreen, but the real compositor
+  output never resizes, so it's visually broken (small/mispositioned)
+  instead of just honestly windowed - worse, not better. `graphicsDriver
+  = "auto"` (X11) is not a fix for this, just a different-looking
+  symptom. The only real workaround is compositor-side: a desktop
+  environment's own manual "force fullscreen" window action, if it has
+  one, independent of what the app requests.
 
 ### DAO renderer choice tradeoffs, by desktop
 
@@ -306,3 +327,18 @@ work around.
   (`environment.systemPackages`, `nix profile install`, ...) - `nix
   run`/`nix build` alone don't register anything, since `Exec=` is a
   bare command name relying on `$PATH`.
+- `rct2`/`morrowind` got a `useWine ? false` option so their
+  `package.nix` can switch from `innoextract` to actually running the
+  real installer under Wine (erosanix's `mkWindowsAppNoCC`, same
+  pattern as `dao`/`rct3`/`anachronox`) as a fallback in case
+  `innoextract` ever misses something. Crucially, Wine is still only
+  ever used to produce the data files in that branch - `winAppRun`
+  execs the native `openrct2`/`openmw` binary directly (by absolute
+  store path, not `$WINE`), never the original Windows `.exe`, same as
+  the `useWine = false` branch. Both branches keep the same `$out/bin`
+  name (`openrct2`/`openmw`, set via `pname` in the Wine branch) so
+  `flake.nix`'s `exec`/`program` wiring doesn't need to know which
+  branch is active. The Wine branch is unverified (never run for
+  real) - same caution as the `innoextract` path, it searches for an
+  anchor file (`rct2.exe`/`Morrowind.esm`) under `$WINEPREFIX/drive_c`
+  rather than assuming a fixed installed path.

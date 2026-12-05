@@ -74,7 +74,13 @@ the Nix build sandbox. Instead, each package defers to **first run**:
   Both engines are full reimplementations that only read extracted
   asset files - they never run the original Windows `.exe`, so (unlike
   the Wine-based games) there's no executable-name ambiguity to worry
-  about.
+  about. Both also take a `useWine` argument (default `false`) that
+  switches to erosanix's `mkWindowsAppNoCC` instead (same pattern as
+  the Wine-based games above) - still only to produce the data files
+  for the native engine binary, never to run the original `.exe`. It
+  exists as a fallback in case `innoextract` (which only unpacks
+  files, skipping any `[Registry]`/`[Run]` installer script logic)
+  ever turns out to miss something `innoextract`-only can't fix.
 
 A game's own settings-editing script (e.g. `set-dao-settings.py`)
 lives next to its `package.nix`, not in `scripts/` (repo-wide tooling

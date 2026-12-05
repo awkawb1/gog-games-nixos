@@ -66,7 +66,9 @@
         };
         rct2 = mkDesktopEntry {
           name = "rct2";
-          pkg = pkgs.callPackage ./rollercoaster-tycoon/rct2/package.nix { };
+          pkg = pkgs.callPackage ./rollercoaster-tycoon/rct2/package.nix {
+            inherit erosanixLib;
+          };
           exec = "openrct2";
           desktopName = "RollerCoaster Tycoon 2";
           comment = "RollerCoaster Tycoon 2: Triple Thrill Pack (GOG)";
@@ -103,7 +105,9 @@
         };
         morrowind = mkDesktopEntry {
           name = "morrowind";
-          pkg = pkgs.callPackage ./morrowind/package.nix { };
+          pkg = pkgs.callPackage ./morrowind/package.nix {
+            inherit erosanixLib;
+          };
           exec = "openmw";
           desktopName = "Morrowind";
           comment = "The Elder Scrolls III: Morrowind - GOTY Edition (GOG)";
