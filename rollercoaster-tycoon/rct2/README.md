@@ -58,12 +58,12 @@ To force a re-extract (e.g. after a GOG update), remove
 - `package.nix` takes a `useWine` argument (default `false`, the
   `innoextract` path above). Set to `true` to install by actually
   running the real installer under Wine instead (erosanix's
-  `mkWindowsAppNoCC`, same pattern as `dao`/`rct3`) - `innoextract`
-  only unpacks files, skipping any `[Registry]`/`[Run]` installer
-  script logic, so this is here as a fallback in case that ever turns
-  out to matter for this installer. OpenRCT2 still runs natively
-  either way; Wine is only ever used to produce the data files. To
-  enable it, edit `flake.nix`'s `callPackage` call for `rct2` to add
-  `useWine = true;`. **Unverified** - never run for real, so the
-  installed directory name is unknown (searches for `rct2.exe` rather
-  than assuming a fixed path).
+  `mkWindowsAppNoCC`, same pattern as `dao`/`rct3`/`anachronox`) -
+  `innoextract` only unpacks files, skipping any `[Registry]`/`[Run]`
+  installer script logic, so this is here as a fallback in case that
+  ever turns out to matter for this installer. OpenRCT2 still runs
+  natively either way; Wine is only ever used to produce the data
+  files. To enable it, edit `flake.nix`'s `callPackage` call for
+  `rct2` to add `useWine = true;`. **Unverified** - never run for
+  real, so the installed directory name is unknown (searches for
+  `rct2.exe` rather than assuming a fixed path).
