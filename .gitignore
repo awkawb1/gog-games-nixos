@@ -9,3 +9,8 @@ __pycache__/
 # paths to the relevant game's env vars / nix-store --add-fixed instead.
 *.exe
 *.bin
+
+# Local/per-machine AI agent overrides and scratch files
+CLAUDE.local.md
+.claude/settings.local.json
+.aider*
