@@ -15,6 +15,7 @@ just dao                  # nix run .#dao
 just rct2                 # nix run .#rct2
 just rct3                 # nix run .#rct3
 just anachronox           # nix run .#anachronox
+just morrowind            # nix run .#morrowind
 just debug <game> [winedebug]  # same game, logged to <game>.log, WINEDEBUG unset unless passed
 just cleanup [-n]          # tear down orphaned wine/unionfs state; -n for dry-run
 nix run .#<attr>          # same as above, without just
@@ -63,14 +64,17 @@ the Nix build sandbox. Instead, each package defers to **first run**:
   the Nix store under `~/.cache/mkWindowsApp` (keyed by content hash),
   so they persist across rebuilds and `nix store gc`, and reused on
   subsequent runs without re-downloading.
-- **`rct2`** has no Wine involved: it's a thin
-  `writeShellScriptBin` wrapper around the stock binary-cached
-  `openrct2` package. The wrapper downloads the GOG installer with
-  `lgogdownloader` on first run and extracts it with `innoextract` into
-  `~/.cache/rct2-data`, then execs `openrct2 --rct2-data-path=...`.
-  OpenRCT2 is a full reimplementation that only reads extracted asset
-  files - it never runs the original Windows `.exe`, so (unlike RCT3)
-  there's no executable-name ambiguity to worry about.
+- **`rct2`/`morrowind`** have no Wine involved: each is a thin
+  `writeShellScriptBin` wrapper around a stock binary-cached engine
+  reimplementation (`openrct2`, `openmw`). The wrapper downloads the
+  GOG installer with `lgogdownloader` on first run and extracts it
+  with `innoextract` into its own `~/.cache/<game>-data` dir, then
+  execs the engine pointed at that data (`openrct2
+  --rct2-data-path=...` / `openmw --data-local=... --content ...`).
+  Both engines are full reimplementations that only read extracted
+  asset files - they never run the original Windows `.exe`, so (unlike
+  the Wine-based games) there's no executable-name ambiguity to worry
+  about.
 
 A game's own settings-editing script (e.g. `set-dao-settings.py`)
 lives next to its `package.nix`, not in `scripts/` (repo-wide tooling

@@ -101,6 +101,17 @@
             "RolePlaying"
           ];
         };
+        morrowind = mkDesktopEntry {
+          name = "morrowind";
+          pkg = pkgs.callPackage ./morrowind/package.nix { };
+          exec = "openmw";
+          desktopName = "Morrowind";
+          comment = "The Elder Scrolls III: Morrowind - GOTY Edition (GOG)";
+          categories = [
+            "Game"
+            "RolePlaying"
+          ];
+        };
         default = self.packages.${system}.dao;
       };
 
@@ -120,6 +131,10 @@
         anachronox = {
           type = "app";
           program = "${self.packages.${system}.anachronox}/bin/anachronox";
+        };
+        morrowind = {
+          type = "app";
+          program = "${self.packages.${system}.morrowind}/bin/openmw";
         };
         default = self.apps.${system}.dao;
       };

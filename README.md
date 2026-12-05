@@ -12,6 +12,7 @@ lives in its own subdirectory.
 | [RollerCoaster Tycoon 2: Triple Thrill Pack](rollercoaster-tycoon/rct2/README.md) | `rct2` | `nix run .#rct2` |
 | [RollerCoaster Tycoon 3: Complete Edition](rollercoaster-tycoon/rct3/README.md) | `rct3` | `nix run .#rct3` |
 | [Anachronox](anachronox/README.md) | `anachronox` | `nix run .#anachronox` |
+| [The Elder Scrolls III: Morrowind - GOTY Edition](morrowind/README.md) | `morrowind` | `nix run .#morrowind` |
 
 See each game's README for install details and env vars, or
 [rollercoaster-tycoon/README.md](rollercoaster-tycoon/README.md) for
@@ -55,7 +56,7 @@ into a profile (`environment.systemPackages`, `home.packages`, `nix
 profile install`, ...); `nix run`/`nix build` alone won't register it
 anywhere, since the `Exec=` line is a bare command name that needs to
 already be on `$PATH`. The icon is the generic `applications-games`
-placeholder for all four - the GOG installer (and whatever icon it
+placeholder for all five - the GOG installer (and whatever icon it
 carries) isn't fetched until first run, not at `nix build` time, so
 there's no redistributable game-specific icon available to point at
 here.
@@ -105,7 +106,7 @@ a consuming flake, only the packages/apps themselves are.
    justfile recipes assume the flake attribute name and the nickname
    are the same thing, with no separate mapping anywhere. Wrap it in
    `mkDesktopEntry` (same file) for a `.desktop` entry, matching the
-   existing four.
+   existing five.
 3. Add a row to the table above, and a recipe to the justfile.
 
 GOG installer files (`.exe`/`.bin`) are never committed here - every

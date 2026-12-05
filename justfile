@@ -26,6 +26,11 @@ rct3:
 anachronox:
     nix run .#anachronox
 
+# The Elder Scrolls III: Morrowind - GOTY Edition
+[group('games')]
+morrowind:
+    nix run .#morrowind
+
 # Run any game, logged to <game>.log (gitignored) - pass WINEDEBUG to trace wine
 [group('games')]
 debug game winedebug="":

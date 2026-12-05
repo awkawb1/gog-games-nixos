@@ -16,6 +16,10 @@ learned or resolved; prune entries once they're no longer relevant.
   gamename `rollercoaster_tycoon_3`
 - Anachronox: product id `1207659012`, gamename `anachronox` - single
   installer file, no DLC/expansions.
+- The Elder Scrolls III: Morrowind - GOTY Edition: product id
+  `1435828767`, gamename `the_elder_scrolls_iii_morrowind_goty_edition_game`
+  (API-reported slug, used as-is in `package.nix`) - confirmed working
+  via a real `lgogdownloader --download` run.
 
 ## Known bugs fixed
 
@@ -201,6 +205,23 @@ work around.
   `Key=Value`. Persisted via `fileMap` to
   `~/.local/share/anachronox/save`; editable directly with
   `set-anachronox-settings.py` (`just set-anachronox-settings`).
+- **Morrowind - mostly resolved on a real run**: `gogGame` slug
+  (see "GOG product IDs" above) and the `innoextract`-reproduced
+  layout (a `Data Files` subdirectory under `~/.cache/morrowind-data`,
+  containing `Morrowind.esm`/`Tribunal.esm`/`Bloodmoon.esm` and their
+  matching `.bsa` archives) both confirmed working as written.
+  **`--fallback-archive` must be passed explicitly** - OpenMW does
+  NOT auto-scan `--data-local` for `.bsa` archives; its default value
+  is literally the string `"fallback-archive"` (not a real file), so
+  without the flag every texture/icon living inside a BSA (not as a
+  loose file) silently fails with "Resource ... not found" even
+  though the archive is right there and genuinely contains it
+  (verified directly with `bsatool list` against `Morrowind.bsa`).
+  `package.nix` now passes `--fallback-archive=Morrowind.bsa` (and
+  the two expansions) explicitly - fixed after a real run showed a
+  wall of missing-texture errors despite a clean load/menu/quit.
+  Still untested: actual gameplay beyond the main menu. See "Known
+  gaps" in `morrowind/README.md`.
 
 ## Workflow conventions
 
