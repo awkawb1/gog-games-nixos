@@ -6,10 +6,25 @@ repository. It is the single source of truth - `CLAUDE.md` and
 filenames by default; make edits here, not in the shims.
 
 See `MEMORY.md` for working notes - known bugs, open/unverified items,
-design decisions, and workflow conventions (commit splitting, README
-updates) that are more volatile than this file. Check it before
-investigating something that touches Wine/installer behavior or making
-commits, and update it as things are learned or resolved.
+and design decisions that are more volatile than this file. Check it
+before investigating something that touches Wine/installer behavior,
+and update it as things are learned or resolved.
+
+## Workflow conventions
+
+- **Always split commits into smaller logical ones** - one bug fix, one
+  feature, one new tool, one doc file per commit, not everything
+  accumulated in a session bundled together. When a single file has
+  multiple interleaved concerns in nearby lines, reconstruct the
+  intermediate state by editing forward from the last commit one
+  concern at a time rather than committing it all at once.
+- **Always keep README.md files updated alongside code changes** -
+  every `package.nix`/script/justfile change that alters user-visible
+  behavior (a new env var, a changed default, a new command, a new
+  failure mode and its fix) should update the relevant README(s) - the
+  game's own, the parent-folder README if one exists, and the root
+  README if it affects shared conventions - in the same pass, not as a
+  separate follow-up.
 
 ## Commands
 
