@@ -79,6 +79,16 @@ required (even an empty/all-commented-out one) - see the root README.
     in-game, restart the game so gamescope picks up the new virtual
     display size (or set it ahead of time with
     `just set-anachronox-settings u_vid_fullscreen=1 u_gl_mode=8`).
+  - **Gamma (`--reshade-effect`)**: `ref_gl.dll` implements
+    `u_gl_gamma` via Win32 `SetDeviceGammaRamp`, which is a no-op under
+    XWayland/gamescope and makes the game look too dark. Whenever
+    `u_gl_gamma` in `GLOBAL/settings.cfg` differs from `1.0` (and no
+    `--reshade-effect` is already passed in `gamescopeArgs`), the
+    launcher generates a small `anachronox-gamma.fx` shader in
+    `~/.local/share/gamescope/reshade/Shaders/` applying
+    `pow(color, 1.0 / u_gl_gamma)` in gamescope's compositor. Adjust
+    brightness with `just set-anachronox-settings u_gl_gamma=1.8` (higher
+    is brighter; restart to apply if changed in-game).
 - To customize gamescope flags (e.g. pass explicit `-W`/`-H` on a
   multi-monitor Wayland setup where `wl_output` picks the wrong
   display, explicit `-w`/`-h`, or switch `-S fit` to `-S stretch`),

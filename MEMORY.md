@@ -186,6 +186,18 @@ learned or resolved; prune entries once they're no longer relevant.
   `App exited.`, zero leftover processes) on a real run. Avoided
   `--force-grab-cursor` by default since it often breaks Wine menu cursor
   bounds.
+- **Anachronox too dark under Wayland/gamescope**: `ref_gl.dll`
+  implements `u_gl_gamma` via Win32 `SetDeviceGammaRamp`, which maps to
+  X11 CRTC gamma ramps and is a no-op under XWayland/gamescope (so the
+  in-game gamma slider / `u_gl_gamma` in `GLOBAL/settings.cfg` has no
+  effect). Worked around in `anachronox/package.nix` by reading
+  `u_gl_gamma` from `GLOBAL/settings.cfg` and, when != `1.0` (and no
+  `--reshade-effect` is already passed), generating a small
+  `anachronox-gamma.fx` ReShade shader (`pow(color, 1.0 / u_gl_gamma)`)
+  under `~/.local/share/gamescope/reshade/Shaders/` and passing
+  `--reshade-effect anachronox-gamma.fx --reshade-technique-idx 0` to
+  gamescope - confirmed working on a real run (`gamma 1.448`,
+  `AnachronoxGamma` / `PS_Gamma`).
 
 ### DAO renderer choice tradeoffs, by desktop
 

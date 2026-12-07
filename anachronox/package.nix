@@ -157,6 +157,12 @@ erosanixLib.mkWindowsAppNoCC rec {
   # - Game (-w/-h): read from `anoxdata/SAVE/GLOBAL/settings.cfg`'s
   #   `u_gl_mode`, defaulting to 640x480 (mode 3, the engine's factory
   #   default) before the first run.
+  # - Gamma (--reshade-effect): `ref_gl.dll` implements `u_gl_gamma` via
+  #   Win32 `SetDeviceGammaRamp`, which is a no-op under XWayland /
+  #   gamescope. Whenever `u_gl_gamma` in `GLOBAL/settings.cfg` differs
+  #   from 1.0 (and no `--reshade-effect` is already set), we generate a
+  #   tiny ReShade shader in `~/.local/share/gamescope/reshade/Shaders/`
+  #   applying `pow(color, 1.0 / u_gl_gamma)` in gamescope's compositor.
   #
   # Override `gamescopeArgs` (e.g. to pass explicit -W/-H, -w/-h, or
   # -S stretch) or set `useGamescope = false` via flake.nix's
@@ -170,7 +176,7 @@ erosanixLib.mkWindowsAppNoCC rec {
           while IFS= read -r _gs_arg; do
             [ -n "$_gs_arg" ] && _gs_auto_args+=("$_gs_arg")
           done < <(python3 - ${lib.escapeShellArgs gamescopeArgs} <<'PYEOF'
-          import os, re, subprocess, sys
+          import math, os, re, subprocess, sys
           from pathlib import Path
 
           user_args = sys.argv[1:]
@@ -178,8 +184,7 @@ erosanixLib.mkWindowsAppNoCC rec {
           def has_flag(short, long_name):
               for a in user_args:
                   if (
-                      a == short
-                      or (a.startswith(short) and len(a) > len(short) and a[len(short):].isdigit())
+                      (short and (a == short or (a.startswith(short) and len(a) > len(short) and a[len(short):].isdigit())))
                       or a == long_name
                       or a.startswith(long_name + "=")
                   ):
@@ -252,16 +257,32 @@ erosanixLib.mkWindowsAppNoCC rec {
               "9": (1600, 1200),
           }
 
-          def detect_game_res():
+          def read_global_cvar(name):
               cfg = Path("anoxdata/SAVE/GLOBAL/settings.cfg")
-              mode = None
+              val = None
               if cfg.is_file():
                   text = cfg.read_text(errors="replace")
-                  for m in re.finditer(r'(?m)^\s*set\s+u_gl_mode\s+"([^"]*)"', text):
-                      mode = m.group(1).strip()
+                  for m in re.finditer(rf'(?m)^\s*set\s+{re.escape(name)}\s+"([^"]*)"', text):
+                      val = m.group(1).strip()
+              return val
+
+          def detect_game_res():
+              mode = read_global_cvar("u_gl_mode")
               if mode in GL_MODES:
                   return GL_MODES[mode], f"u_gl_mode={mode}"
               return GL_MODES["3"], "default u_gl_mode=3"
+
+          def detect_gamma():
+              raw = read_global_cvar("u_gl_gamma")
+              if raw is None:
+                  return None
+              try:
+                  val = float(raw)
+              except ValueError:
+                  return None
+              if not math.isfinite(val) or val <= 0.0 or abs(val - 1.0) < 1e-3:
+                  return None
+              return val
 
           extra = []
           summary = []
@@ -278,6 +299,35 @@ erosanixLib.mkWindowsAppNoCC rec {
               res, src = detect_game_res()
               extra += ["-w", str(res[0]), "-h", str(res[1])]
               summary.append(f"game {res[0]}x{res[1]} ({src})")
+
+          if not has_flag(None, "--reshade-effect"):
+              gamma = detect_gamma()
+              if gamma is not None:
+                  data_home = Path(os.environ.get("XDG_DATA_HOME") or (Path.home() / ".local/share"))
+                  shader_dir = data_home / "gamescope/reshade/Shaders"
+                  shader_dir.mkdir(parents=True, exist_ok=True)
+                  shader_name = "anachronox-gamma.fx"
+                  (shader_dir / shader_name).write_text(
+                      '#include "ReShade.fxh"\n'
+                      "\n"
+                      "float4 PS_Gamma(float4 pos : SV_Position, float2 uv : TEXCOORD) : SV_Target\n"
+                      "{\n"
+                      "    float4 c = tex2D(ReShade::BackBuffer, uv);\n"
+                      f"    c.rgb = pow(max(c.rgb, 0.0), 1.0 / {gamma:.6g});\n"
+                      "    return c;\n"
+                      "}\n"
+                      "\n"
+                      "technique AnachronoxGamma\n"
+                      "{\n"
+                      "    pass PS_Gamma\n"
+                      "    {\n"
+                      "        VertexShader = PostProcessVS;\n"
+                      "        PixelShader = PS_Gamma;\n"
+                      "    }\n"
+                      "}\n"
+                  )
+                  extra += ["--reshade-effect", shader_name, "--reshade-technique-idx", "0"]
+                  summary.append(f"gamma {gamma:g} (u_gl_gamma)")
 
           if summary:
               print("anachronox gamescope autodetect: " + ", ".join(summary), file=sys.stderr)
