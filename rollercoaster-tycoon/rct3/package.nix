@@ -136,10 +136,6 @@ erosanixLib.mkWindowsAppNoCC rec {
         fail "Install ran but no RCT3plus.exe/RCT3.exe was found under $GAMES_ROOT."
       fi
     fi
-
-    # DirectShow/quartz - RCT3's intro videos and in-game cutscenes need
-    # it, per community Wine install scripts for this engine.
-    winetricks -q quartz
   '';
 
   winAppRun = ''
@@ -154,6 +150,16 @@ erosanixLib.mkWindowsAppNoCC rec {
     # this with a dxvk.conf frame limit; DXVK_FRAME_RATE is the env-var
     # equivalent.
     export DXVK_FRAME_RATE=60
+
+    # Work around a Wine 11.0 mmdevapi/MIDI deadlock on "Collecting
+    # Resources": when DirectShow (devenum) calls midiOutGetNumDevs()
+    # while loading music/*.wma, mmdevapi opens winealsa.drv as the MIDI
+    # driver, finds 0 MIDI devices, and winmm immediately calls
+    # CloseDriver -> DRV_FREE -> WaitForSingleObject(notify_thread,
+    # INFINITE), hanging forever. Disabling winealsa.drv makes mmdevapi's
+    # DriverProc return early without spawning the MIDI notify thread
+    # while keeping winepulse.drv active for all game audio.
+    export WINEDLLOVERRIDES="''${WINEDLLOVERRIDES:+$WINEDLLOVERRIDES;}winealsa.drv=d"
 
     cd "$(dirname "$gameExe")"
 

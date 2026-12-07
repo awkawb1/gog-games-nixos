@@ -59,13 +59,27 @@ learned or resolved; prune entries once they're no longer relevant.
   apply to us since we run the real installer. It has no DXVK,
   resolution, fullscreen/windowed, or GPU-specific settings at all, so
   it didn't help with the Enlightenment DXVK/DRI3 crash below.
-- **RCT3 hangs at "Collecting Resources"**: the original 2004 engine has
-  a resource-loading thread-pool race that locks up on systems with more
-  than ~2 logical cores - a bug in the game itself, not Wine, that
-  affects native Windows on modern multi-core machines too. Worked
-  around with `taskset -c 0,1` in `winAppRun`, the Linux equivalent of
-  Windows' "Set Affinity" workaround. If it still hangs, try narrowing
-  to a single core (`taskset -c 0`).
+- **RCT3 hangs at "Collecting Resources"**: two distinct causes.
+  1. The original 2004 engine has a resource-loading thread-pool race
+     that locks up on systems with more than ~2 logical cores - a bug in
+     the game itself, not Wine, that affects native Windows on modern
+     multi-core machines too. Worked around with `taskset -c 0,1` in
+     `winAppRun`, the Linux equivalent of Windows' "Set Affinity"
+     workaround. If it still hangs, try narrowing to a single core
+     (`taskset -c 0`).
+  2. Under Wine 11.0, `winetricks quartz` (native `quartz.dll`) hangs
+     during DirectShow audio init on `music/Summer Air.wma`, and even
+     with Wine's built-in `quartz.dll`, `devenum` calling
+     `midiOutGetNumDevs()` triggers the same Wine 11.0 `mmdevapi` /
+     `winealsa.drv` MIDI notification-thread deadlock seen in
+     `DAOriginsLauncher.exe` above: `mmdevapi` loads `winealsa.drv` as
+     the MIDI driver, reports 0 MIDI devices, and `winmm` immediately
+     calls `CloseDriver` -> `DriverProc(DRV_FREE)` ->
+     `WaitForSingleObject(notify_thread_handle, INFINITE)`. Fixed by
+     removing `winetricks -q quartz` and setting
+     `WINEDLLOVERRIDES="...;winealsa.drv=d"` in `winAppRun` (game audio
+     still runs through `winepulse.drv`). Confirmed reaching the main
+     menu on a real run.
 - **DAO cutscenes/movies render below or off the visible screen under
   wined3d**: turned out to be a `wined3d` rendering bug, not the
   native-Windows aspect-ratio bug this was first assumed to be. Ruled

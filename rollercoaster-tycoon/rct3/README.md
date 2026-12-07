@@ -54,6 +54,12 @@ empty/all-commented-out one) - see the root README.
   it affects native Windows on modern multi-core machines too. If you
   still see this hang, it's likely the same bug showing up at a
   different stage; try narrowing further with `taskset -c 0`.
+- Disables `winealsa.drv` (`WINEDLLOVERRIDES="...;winealsa.drv=d"`) at
+  runtime - under Wine 11.0, DirectShow (`devenum`) calling
+  `midiOutGetNumDevs()` while loading RCT3's `.wma` music deadlocks in
+  `mmdevapi`'s `DriverProc(DRV_FREE)` waiting on `winealsa.drv`'s MIDI
+  notification thread, freezing on "Collecting Resources". Game audio
+  still runs through `winepulse.drv`.
 - Runs under [GameMode](https://github.com/FeralInteractive/gamemode)
   (`gamemoderun`) for better CPU/GPU performance while playing.
 - If a run gets killed or crashes mid-install/mid-run, its wine
@@ -91,10 +97,13 @@ depot-based game, so gogdb couldn't settle the two gaps below:
   isn't confirmed yet. Until this is fixed, saves are lost when the game
   exits. After a first real run, find where saves land and this can be
   added.
-- **`winetricks quartz`** (DirectShow, for intro videos/cutscenes) and
-  **`DXVK_FRAME_RATE=60`** (this engine's simulation speed is tied to
-  frame rate and runs too fast uncapped on modern GPUs) are both taken
-  from community Wine install scripts for RCT3, not tested here.
+- **`DXVK_FRAME_RATE=60`** (this engine's simulation speed is tied to
+  frame rate and runs too fast uncapped on modern GPUs) is taken from
+  community Wine install scripts for RCT3, not yet verified in gameplay.
+  (Older community scripts also call for `winetricks quartz`, which was
+  removed here because native `quartz.dll` hangs during DirectShow
+  audio init on "Collecting Resources" under Wine 11.0; Wine's built-in
+  `quartz.dll` is used instead.)
 
 If you hit install or runtime issues, they're likely one of the above -
 worth checking first before filing anything upstream.
