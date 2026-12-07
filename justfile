@@ -41,6 +41,11 @@ debug game winedebug="":
 cleanup *args:
     ./scripts/cleanup-failed-runs.sh {{ args }}
 
+# Remove cached mkWindowsApp Wine layers not used by any current package (pass -n to dry-run)
+[group('maintenance')]
+clean-layers *args:
+    ./scripts/clean-unused-layers.sh {{ args }}
+
 # Set DAO's display settings in DragonAge.ini (no args for help)
 [group('maintenance')]
 set-dao-settings *args:

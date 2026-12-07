@@ -84,8 +84,10 @@ Wine bottle itself is torn down after each run.
   `cliInstall = false;`.
 - To nuke a broken install and reinstall from scratch:
   `rm -rf ~/.cache/mkWindowsApp`.
-- Garbage-collecting the cached Wine layers:
-  `nix run github:emmanuelrosa/erosanix#mkwindows-tools`.
+- Garbage-collecting unused cached Wine layers: `just clean-layers`
+  (pass `-n` to dry-run; or upstream
+  `nix run github:emmanuelrosa/erosanix#mkwindowsapp-tools` after
+  `nix-collect-garbage`).
 - If a run gets killed or crashes mid-install/mid-run, its wine
   processes and FUSE mount can be left running in the background. Run
   `just cleanup` (or `scripts/cleanup-failed-runs.sh` at the repo root)

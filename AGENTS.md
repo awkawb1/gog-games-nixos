@@ -41,6 +41,7 @@ just anachronox           # nix run .#anachronox
 just morrowind            # nix run .#morrowind
 just debug <game> [winedebug]  # same game, logged to <game>.log, WINEDEBUG unset unless passed
 just cleanup [-n]          # tear down orphaned wine/unionfs state; -n for dry-run
+just clean-layers [-n]     # remove unused ~/.cache/mkWindowsApp layers; -n for dry-run
 nix run .#<attr>          # same as above, without just
 nix-instantiate --parse <file>.nix  # syntax-check a .nix file (fast, no build)
 ```

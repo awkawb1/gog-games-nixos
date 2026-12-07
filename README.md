@@ -36,7 +36,11 @@ store under `~/.cache/mkWindowsApp`. If a run gets killed or crashes
 mid-install, its wine processes and FUSE mount can be left running;
 `just cleanup` (or `scripts/cleanup-failed-runs.sh` directly) finds and
 tears down anything orphaned (no live parent process) without touching
-runs still in progress.
+runs still in progress. Over time, editing a game's `package.nix` also
+accumulates superseded layers in `~/.cache/mkWindowsApp`; `just
+clean-layers` (pass `-n` to dry-run, or `scripts/clean-unused-layers.sh`
+directly) deletes any cached layer not referenced by the current flake's
+packages, installed Nix profile launchers, or active runs.
 
 `just debug <game> [winedebug]` runs any game (by its short name, e.g.
 `dao`) and captures combined stdout/stderr to `<game>.log` at the repo
