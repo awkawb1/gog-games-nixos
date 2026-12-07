@@ -3,9 +3,8 @@
 Runs RCT3 (base game + Soaked! + Wild!) through Wine, using erosanix's
 `mkWindowsAppNoCC`, the same pattern as `dragon-age-origins`.
 
-**Status: unverified.** This package was written from community Wine
-install scripts for this engine, not from a real install - see "Known
-gaps" below before relying on it.
+**Status: verified.** Installs, boots to the main menu, and persists
+both saves and settings across runs.
 
 ## Usage
 
@@ -45,6 +44,13 @@ apply, or set up [direnv](https://direnv.net/) (see the repo root README).
 If you're using `just rct3` instead, a `.env` file is required (even an
 empty/all-commented-out one) - see the root README.
 
+Save games (parks, scenarios, coasters) and settings (`Options.txt`) are
+persisted via `fileMap` to `~/.local/share/rollercoaster-tycoon-3/saves`
+and `~/.local/share/rollercoaster-tycoon-3/config` so they survive even
+though the Wine bottle is torn down after each run (Wine's default
+`Documents` → `~/Documents` symlink is detached in `winAppInstall` so
+`~/Documents` stays untouched).
+
 ## Notes
 
 - Restricted to 2 CPU cores via `taskset` - RCT3's engine has a
@@ -79,24 +85,14 @@ empty/all-commented-out one) - see the root README.
 
 ## Known gaps
 
-GOG product id 1207659032. Its gogdb.org build manifest confirms the
-install root is `GOG Games/RollerCoaster Tycoon 3 Complete Edition` (now
-hardcoded in `package.nix`), but that manifest only covers asset depots -
-no `.exe` or user-data folder shows up anywhere in it. This build ships
-as a classic monolithic Inno Setup installer rather than a Galaxy
-depot-based game, so gogdb couldn't settle the two gaps below:
+GOG product id 1207659032. Confirmed via a real install: the game
+installs to `GOG Games/RollerCoaster Tycoon 3 Complete Edition/RCT3.exe`,
+writes saves to `drive_c/users/$USER/Documents/RCT3` (persisted to
+`~/.local/share/rollercoaster-tycoon-3/saves`), and writes settings to
+`drive_c/users/$USER/AppData/Roaming/Frontier/RCT3/Options.txt`
+(persisted to `~/.local/share/rollercoaster-tycoon-3/config`).
 
-- **Executable name**: assumes the installed game exe is `RCT3plus.exe`
-  (the combined-expansions build, since Complete Edition bundles both),
-  falling back to `RCT3.exe` if not found. Confirmed working enough to
-  boot to a loading screen on a real install, though which of the two
-  it found wasn't checked.
-- **Save persistence**: not wired up. `dragon-age-origins` uses `fileMap`
-  to persist saves outside the ephemeral Wine bottle, but that needs a
-  static path and the real one (where RCT3 actually writes saves/settings)
-  isn't confirmed yet. Until this is fixed, saves are lost when the game
-  exits. After a first real run, find where saves land and this can be
-  added.
+Remaining gaps:
 - **`DXVK_FRAME_RATE=60`** (this engine's simulation speed is tied to
   frame rate and runs too fast uncapped on modern GPUs) is taken from
   community Wine install scripts for RCT3, not yet verified in gameplay.

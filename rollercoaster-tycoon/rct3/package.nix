@@ -53,6 +53,16 @@ erosanixLib.mkWindowsAppNoCC rec {
   winAppInstall = ''
     GAMES_ROOT="$WINEPREFIX/drive_c/${gamesRoot}"
 
+    # Detach Wine's default Documents -> $HOME/Documents symlink so the
+    # app layer has a real directory there. Keeps ~/Documents untouched
+    # and lets fileMap symlink Documents/RCT3 to ~/.local/share without
+    # erosanix's map_file leaving RCT3.<uuid> backups inside ~/Documents
+    # on every launch.
+    if [ -L "$WINEPREFIX/drive_c/users/$USER/Documents" ]; then
+      rm "$WINEPREFIX/drive_c/users/$USER/Documents"
+      mkdir -p "$WINEPREFIX/drive_c/users/$USER/Documents"
+    fi
+
     # mkWindowsApp always commits (caches) this app layer once this
     # script returns, even if it failed - it doesn't check the exit
     # status. So on failure, blow away our own in-progress layer dir
@@ -177,13 +187,14 @@ erosanixLib.mkWindowsAppNoCC rec {
   # DXVK_FRAME_RATE above relies on. Flip to false for wined3d.
   inherit enableVulkan;
 
-  # NOT YET WIRED UP: unlike dragon-age-origins's fileMap, there's no save
-  # persistence here yet - erosanix's fileMap needs a static drive_c path,
-  # and the real one (GOG's install folder name under "GOG Games", and
-  # wherever RCT3 actually writes saves/settings within it) isn't
-  # confirmed against a real install. Find it after the first run and
-  # add a fileMap entry; until then saves live only in the ephemeral Wine
-  # bottle and are lost when the game exits.
+  # Saves (parks/scenarios/coasters) and settings (Options.txt) are both
+  # persisted under ~/.local/share/rollercoaster-tycoon-3/ so they survive
+  # the ephemeral Wine bottle being torn down. Works cleanly because
+  # winAppInstall detaches Wine's default Documents -> ~/Documents symlink.
+  fileMap = {
+    "$HOME/.local/share/rollercoaster-tycoon-3/saves" = "drive_c/users/$USER/Documents/RCT3";
+    "$HOME/.local/share/rollercoaster-tycoon-3/config" = "drive_c/users/$USER/AppData/Roaming/Frontier/RCT3";
+  };
 
   inhibitIdle = true;
 

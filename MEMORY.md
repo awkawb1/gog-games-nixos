@@ -235,20 +235,20 @@ work around.
 
 ## Open / unverified
 
-- **RCT3 executable name**: assumed `RCT3plus.exe` (falls back to
-  `RCT3.exe`), based on general knowledge that Complete Edition bundles
-  both expansions. Confirmed working enough to boot to a loading screen
-  on a real install (which of the two wasn't checked) - gogdb.org's
-  build manifest for product 1207659032 couldn't verify this directly
-  (only covers asset depots, no `.exe` anywhere in them, since this GOG
-  build ships as a classic monolithic Inno Setup installer rather than
-  Galaxy depot content), so this had to wait on an actual run.
-- **RCT3 save/settings location**: not wired up at all yet (no
-  `fileMap`). Need to find where RCT3 actually writes saves after a
-  real run and add persistence - see "Known gaps" in
-  `rollercoaster-tycoon/rct3/README.md`.
-- Neither gap can be resolved without someone actually running
-  `rct3` to completion and reporting back what's there.
+- **RCT3 executable name - resolved**: confirmed via real runs to be
+  `RCT3.exe` under `GOG Games/RollerCoaster Tycoon 3 Complete Edition/`
+  (not `RCT3plus.exe`). `package.nix` still checks `RCT3plus.exe` first
+  with `RCT3.exe` as fallback, which finds it cleanly.
+- **RCT3 save/settings location - resolved**: confirmed via a real run.
+  Settings live at
+  `drive_c/users/$USER/AppData/Roaming/Frontier/RCT3/Options.txt`
+  (Frontier, not Atari), and saved parks live at
+  `drive_c/users/$USER/Documents/RCT3`. `winAppInstall` detaches Wine's
+  default `Documents` -> `~/Documents` symlink (replacing it with a real
+  directory in the app layer) so `fileMap` can persist both cleanly to
+  `~/.local/share/rollercoaster-tycoon-3/{saves,config}` without
+  `erosanix`'s `map_file` leaving `RCT3.<uuid>` backup symlinks inside
+  `~/Documents/`.
 - **Anachronox install flags - resolved**: originally written entirely
   from Lutris's community install script (`/silent /nogui`), on the
   assumption this GOG release predates Inno Setup. A real run showed
