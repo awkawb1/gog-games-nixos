@@ -174,7 +174,16 @@ learned or resolved; prune entries once they're no longer relevant.
   gamescope's internal XWayland while gamescope itself runs natively on
   Wayland; `useGamescope = false` falls back to `graphicsDriver =
   "prefer-wayland"`). Confirmed autodetection working on a real run
-  (`output 1920x1080, game 1280x960 (u_gl_mode=8)`). Avoided
+  (`output 1920x1080, game 1280x960 (u_gl_mode=8)`). Hit an exit hang on
+  that run: when `anox.exe` exited, `gamescopereaper` killed `wineserver`
+  via process-group signal while missing `winedevice.exe` (which runs in
+  its own PGID - upstream ValveSoftware/gamescope #1482), then hung in
+  `do_wait` waiting on `winedevice.exe` (`anon_pipe_read`) forever. Fixed
+  by wrapping `$WINE anox.exe` inside gamescope in a `"$BASH" -c` wrapper
+  that runs `timeout 5 wineserver -w || wineserver -k9` before exiting so
+  all Wine daemons are reaped before `gamescopereaper` tears down -
+  confirmed exiting cleanly (`Primary child shut down!`, `winAppPostRun`,
+  `App exited.`, zero leftover processes) on a real run. Avoided
   `--force-grab-cursor` by default since it often breaks Wine menu cursor
   bounds.
 

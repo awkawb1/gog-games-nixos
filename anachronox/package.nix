@@ -286,7 +286,26 @@ erosanixLib.mkWindowsAppNoCC rec {
               print(arg)
           PYEOF
           )
-          gamemoderun gamescope ''${_gs_auto_args[@]+"''${_gs_auto_args[@]}"} ${lib.escapeShellArgs gamescopeArgs} -- $WINE anox.exe "$ARGS"
+          # Wrap `$WINE anox.exe` in a subshell that waits for `wineserver`
+          # to tear down background Wine daemons (winedevice.exe, etc.)
+          # before exiting. Otherwise, when `anox.exe` exits, gamescope's
+          # subreaper (`gamescopereaper`) immediately signals its process
+          # group - killing `wineserver` while missing `winedevice.exe`
+          # (which runs in its own PGID, upstream gamescope #1482) - and
+          # then blocks forever in waitpid() on the orphaned winedevice.exe.
+          gamemoderun gamescope ''${_gs_auto_args[@]+"''${_gs_auto_args[@]}"} ${lib.escapeShellArgs gamescopeArgs} -- "$BASH" -c '
+            cleanup() {
+              wineserver -k9 >/dev/null 2>&1 || true
+              wineserver -w >/dev/null 2>&1 || true
+            }
+            trap cleanup TERM INT
+            "$1" anox.exe "$2" &
+            pid=$!
+            wait "$pid"
+            rc=$?
+            timeout 5 wineserver -w || cleanup
+            exit "$rc"
+          ' _ "$WINE" "$ARGS"
         ''
       else
         ''gamemoderun $WINE anox.exe "$ARGS"''
