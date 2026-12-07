@@ -166,12 +166,17 @@ learned or resolved; prune entries once they're no longer relevant.
   compositor never scales it up, leaving a small/mispositioned window.
   Worked around in `anachronox/package.nix` by wrapping `winAppRun` in
   `gamescope` by default (`useGamescope = true`, `gamescopeArgs = [
-  "-f" "-w" "1280" "-h" "960" "-S" "fit" ]`, with `graphicsDriver`
-  defaulting to `"auto"` so Wine uses `x11drv` inside gamescope's
-  internal XWayland while gamescope itself runs natively on Wayland;
-  `useGamescope = false` falls back to `graphicsDriver =
-  "prefer-wayland"`). Avoided `--force-grab-cursor` by default since it
-  often breaks Wine menu cursor bounds.
+  "-f" "-S" "fit" ]`, with `-W`/`-H` autodetected at launch via
+  `wayland-info -i wl_output` / `xrandr --current` and `-w`/`-h`
+  autodetected from `GLOBAL/settings.cfg`'s `u_gl_mode` [default
+  `640x480`] unless explicitly overridden in `gamescopeArgs`, and
+  `graphicsDriver` defaulting to `"auto"` so Wine uses `x11drv` inside
+  gamescope's internal XWayland while gamescope itself runs natively on
+  Wayland; `useGamescope = false` falls back to `graphicsDriver =
+  "prefer-wayland"`). Confirmed autodetection working on a real run
+  (`output 1920x1080, game 1280x960 (u_gl_mode=8)`). Avoided
+  `--force-grab-cursor` by default since it often breaks Wine menu cursor
+  bounds.
 
 ### DAO renderer choice tradeoffs, by desktop
 

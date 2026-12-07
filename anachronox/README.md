@@ -68,16 +68,25 @@ required (even an empty/all-commented-out one) - see the root README.
   inside [gamescope](https://github.com/ValveSoftware/gamescope) by
   default (`useGamescope = true`) so the game's 4:3 fullscreen modes
   scale cleanly onto modern widescreen Wayland displays (pillarboxed
-  via `-f -w 1280 -h 960 -S fit`, matching the game's highest built-in
-  resolution `u_gl_mode 8` = `1280x960`). Pair this with
-  `u_vid_fullscreen=1` and `u_gl_mode=8` in-game or via
-  `just set-anachronox-settings u_vid_fullscreen=1 u_gl_mode=8`.
-- To customize gamescope flags (e.g. pass explicit `-W`/`-H` output
-  dimensions if auto-detection doesn't match your monitor, or switch
-  `-S fit` to `-S stretch`), override `gamescopeArgs` in `flake.nix`'s
-  `callPackage` call for `anachronox`. To disable gamescope and run
-  directly on Wine's native Wayland driver instead (windowed only - see
-  "Fullscreen and gamescope" below), set `useGamescope = false;`.
+  via `-f -S fit`). Unless explicitly overridden in `gamescopeArgs`,
+  both resolutions are autodetected at launch:
+  - **Output (`-W`/`-H`)**: active display's current mode via
+    `wayland-info` (`wl_output`, accounting for 90/270° rotation),
+    falling back to `xrandr --current` on X11.
+  - **Game (`-w`/`-h`)**: read from `GLOBAL/settings.cfg`'s
+    `u_gl_mode` (`0` = `320x240` ... `3` = `640x480` [default] ...
+    `8` = `1280x960`, `9` = `1600x1200`). If you change `u_gl_mode`
+    in-game, restart the game so gamescope picks up the new virtual
+    display size (or set it ahead of time with
+    `just set-anachronox-settings u_vid_fullscreen=1 u_gl_mode=8`).
+- To customize gamescope flags (e.g. pass explicit `-W`/`-H` on a
+  multi-monitor Wayland setup where `wl_output` picks the wrong
+  display, explicit `-w`/`-h`, or switch `-S fit` to `-S stretch`),
+  override `gamescopeArgs` in `flake.nix`'s `callPackage` call for
+  `anachronox` (any resolution flag you pass disables autodetection
+  for that pair). To disable gamescope and run directly on Wine's
+  native Wayland driver instead (windowed only - see "Fullscreen and
+  gamescope" below), set `useGamescope = false;`.
 - `graphicsDriver` defaults to `"auto"` when `useGamescope = true`
   (gamescope itself runs natively on Wayland and hosts Wine via its
   internal XWayland server, which requires Wine's `x11drv`) and to
@@ -127,9 +136,11 @@ resolution, which breaks fullscreen on direct Wine drivers:
   small/mispositioned window.
 
 Wrapping the launch in `gamescope` (the default) solves both: gamescope
-exposes a `1280x960` virtual XWayland display to Wine so
+exposes a virtual XWayland display matching `u_gl_mode` (autodetected
+from `GLOBAL/settings.cfg`, defaulting to `640x480`) so
 `ChangeDisplaySettings` and fullscreen succeed normally, and gamescope
-itself runs fullscreen on the host Wayland compositor and scales the
+itself runs fullscreen on the host compositor at its autodetected
+resolution (`-W`/`-H` via `wayland-info` / `xrandr`) and scales the
 4:3 image cleanly with pillarboxing (`-S fit`). If you run without
 `programs.gamescope.capSysNice = true` on NixOS, gamescope may print a
 harmless `No CAP_SYS_NICE` warning and continue at normal priority.
