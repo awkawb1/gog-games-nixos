@@ -98,6 +98,8 @@ Wine bottle itself is torn down after each run.
   ```
   just set-dao-settings ResolutionWidth=1920 ResolutionHeight=1080 FullScreen=0 DisableAspectRatioCorrection=1
   ```
-  Run with no args for help. Requires the game to have been run at
+  Run with no args for help. Validates keys and values before modifying
+  the file (rejecting unknown keys, out-of-range numbers, or bad
+  booleans without writing). Requires the game to have been run at
   least once already, so the file exists - pass `--run` to launch it
   first if it hasn't been (e.g. `just set-dao-settings --run FullScreen=0`).
