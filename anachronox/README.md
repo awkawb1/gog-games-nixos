@@ -102,7 +102,9 @@ required (even an empty/all-commented-out one) - see the root README.
   ```
   just set-anachronox-settings u_vid_fullscreen=0
   ```
-  Run with no args for help. Requires the game to have been run at
+  Run with no args for help. Validates keys and values before modifying
+  any file (rejecting unknown cvars, out-of-range numbers, quotes, or
+  bad booleans without writing). Requires the game to have been run at
   least once already, so the files exist - pass `--run` to launch it
   first if it hasn't been (e.g.
   `just set-anachronox-settings --run u_vid_fullscreen=0`).
