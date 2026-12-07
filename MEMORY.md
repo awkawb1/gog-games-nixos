@@ -149,27 +149,29 @@ learned or resolved; prune entries once they're no longer relevant.
   Wine/DXVK/`package.nix` config. Remaining things to try are all on
   the Enlightenment side: disable compositing/effects for fullscreen
   windows, or try windowed mode instead of fullscreen.
-- **Anachronox can't reach true fullscreen on a modern display, on
-  either driver - not fixable from `package.nix`**: confirmed via a
-  real run plus reading Wine 11.0's source
-  (`dlls/win32u/window.c`'s `is_fullscreen()`). Wine only promotes a
-  window to real fullscreen when its rect exactly covers the
-  monitor's *actual* reported resolution. The engine's built-in
-  resolution presets (`u_gl_mode`, confirmed via the install's
-  `anox_640gl.bat`/`anox_800gl.bat`/`anox_1280gl.bat` launchers) top
-  out at mode `8` (~1280x1024, still 4:3) - never matching a modern
-  widescreen monitor, so the check can never pass on any driver:
-  `waylanddrv` (this flake's default) correctly reports "not
-  fullscreen" and shows an honest small window (raising `u_gl_mode`
-  to `8` made it bigger, confirmed still not fullscreen); `x11drv`
-  under XWayland lets the game fake a shrunk "virtual monitor" via
-  XRandR so Wine *believes* it's fullscreen, but the real compositor
-  output never resizes, so it's visually broken (small/mispositioned)
-  instead of just honestly windowed - worse, not better. `graphicsDriver
-  = "auto"` (X11) is not a fix for this, just a different-looking
-  symptom. The only real workaround is compositor-side: a desktop
-  environment's own manual "force fullscreen" window action, if it has
-  one, independent of what the app requests.
+- **Anachronox fullscreen requires `gamescope` on modern Wayland
+  displays**: confirmed via real runs (`anachronox.log` with
+  `+waylanddrv`) plus reading Wine 11.0's source
+  (`dlls/win32u/window.c`'s `is_fullscreen()`). The engine's built-in
+  resolution presets (`u_gl_mode`, confirmed via `anox_640gl.bat`/
+  `anox_800gl.bat`/`anox_1280gl.bat` and live window rects) top out at
+  mode `8` = `1280x960` (4:3, not `1280x1024`). Under direct
+  `waylanddrv`, `eDP-1` only advertises its native `1920x1080` mode, so
+  enabling fullscreen (`u_vid_fullscreen "1"`) causes
+  `NtUserChangeDisplaySettings` to return `-2` (`DISP_CHANGE_BADMODE`)
+  for both `1280x960` and the `640x480` fallback, making `anox.exe`
+  abort fullscreen and fall back to windowed `640x480` (which COSMIC
+  then tiles rather than fullscreens). Direct `x11drv`/XWayland lets
+  the game fake a shrunk virtual monitor via XRandR, but the host
+  compositor never scales it up, leaving a small/mispositioned window.
+  Worked around in `anachronox/package.nix` by wrapping `winAppRun` in
+  `gamescope` by default (`useGamescope = true`, `gamescopeArgs = [
+  "-f" "-w" "1280" "-h" "960" "-S" "fit" ]`, with `graphicsDriver`
+  defaulting to `"auto"` so Wine uses `x11drv` inside gamescope's
+  internal XWayland while gamescope itself runs natively on Wayland;
+  `useGamescope = false` falls back to `graphicsDriver =
+  "prefer-wayland"`). Avoided `--force-grab-cursor` by default since it
+  often breaks Wine menu cursor bounds.
 
 ### DAO renderer choice tradeoffs, by desktop
 

@@ -64,19 +64,25 @@ required (even an empty/all-commented-out one) - see the root README.
   title that predates widespread Direct3D use, so DXVK likely
   wouldn't apply anyway.
 - Runs under [GameMode](https://github.com/FeralInteractive/gamemode)
-  (`gamemoderun`) for better CPU/GPU performance while playing.
-- This flake targets Wayland - `package.nix` defaults `graphicsDriver`
-  to `"prefer-wayland"`, so Wine uses its native Wayland driver instead
-  of XWayland whenever `WAYLAND_DISPLAY` is set. This matters because
-  the game's "fullscreen" is really an old resolution-switch trick (drop
-  the display to 640x480, size the window to match) that XWayland
-  doesn't honor - the compositor doesn't actually resize, so the window
-  ends up small/mispositioned instead of covering the screen. On a
-  plain X11 session (no `WAYLAND_DISPLAY`), this setting is a no-op and
-  Wine picks `x11drv` either way. If you're on X11 under a Wayland
-  compositor (e.g. forcing XWayland) and need the old behavior back,
-  edit `flake.nix`'s `callPackage` call for `anachronox` to add
-  `graphicsDriver = "auto";`.
+  (`gamemoderun`) for better CPU/GPU performance while playing, and
+  inside [gamescope](https://github.com/ValveSoftware/gamescope) by
+  default (`useGamescope = true`) so the game's 4:3 fullscreen modes
+  scale cleanly onto modern widescreen Wayland displays (pillarboxed
+  via `-f -w 1280 -h 960 -S fit`, matching the game's highest built-in
+  resolution `u_gl_mode 8` = `1280x960`). Pair this with
+  `u_vid_fullscreen=1` and `u_gl_mode=8` in-game or via
+  `just set-anachronox-settings u_vid_fullscreen=1 u_gl_mode=8`.
+- To customize gamescope flags (e.g. pass explicit `-W`/`-H` output
+  dimensions if auto-detection doesn't match your monitor, or switch
+  `-S fit` to `-S stretch`), override `gamescopeArgs` in `flake.nix`'s
+  `callPackage` call for `anachronox`. To disable gamescope and run
+  directly on Wine's native Wayland driver instead (windowed only - see
+  "Fullscreen and gamescope" below), set `useGamescope = false;`.
+- `graphicsDriver` defaults to `"auto"` when `useGamescope = true`
+  (gamescope itself runs natively on Wayland and hosts Wine via its
+  internal XWayland server, which requires Wine's `x11drv`) and to
+  `"prefer-wayland"` when `useGamescope = false`. Override via
+  `flake.nix`'s `callPackage` call for `anachronox` if needed.
 - Saves and settings both live under `anoxdata/SAVE` (confirmed against
   a real run) and are persisted to `~/.local/share/anachronox/save` via
   `fileMap`, same as `dao`'s saves. Settings are cvars in two
@@ -98,5 +104,32 @@ required (even an empty/all-commented-out one) - see the root README.
   `just cleanup` (or `scripts/cleanup-failed-runs.sh` at the repo root)
   to find and tear down anything orphaned.
 
-If you hit a fullscreen/display issue, the `graphicsDriver` note above
-is the most likely cause - worth checking first.
+## Fullscreen and gamescope
+
+The engine only supports a fixed list of old 4:3 resolutions - the
+`.bat` launchers bundled with the install (`anox_640gl.bat`,
+`anox_800gl.bat`, `anox_1280gl.bat`) top out at `u_gl_mode 8`
+(`1280x960`). None of them match a modern widescreen monitor's native
+resolution, which breaks fullscreen on direct Wine drivers:
+
+- **Direct `waylanddrv`** (`useGamescope = false`): Wayland outputs only
+  expose their native mode (e.g. `1920x1080`), so when the game calls
+  `ChangeDisplaySettings` for `1280x960` or `640x480`, Wine rejects it
+  with `DISP_CHANGE_BADMODE` (`-2`), causing the engine to abort
+  fullscreen and fall back to a windowed `640x480` window. Even without
+  a mode switch, Wine's `win32u/window.c` (`is_fullscreen()`) only
+  promotes a window to Wayland fullscreen when its rect covers the full
+  monitor.
+- **Direct `x11drv`/XWayland** (`useGamescope = false`,
+  `graphicsDriver = "auto"`): X11 lets Wine fake a smaller virtual
+  monitor via XRandR so `ChangeDisplaySettings` succeeds, but the host
+  Wayland compositor never resizes or scales the output, leaving a
+  small/mispositioned window.
+
+Wrapping the launch in `gamescope` (the default) solves both: gamescope
+exposes a `1280x960` virtual XWayland display to Wine so
+`ChangeDisplaySettings` and fullscreen succeed normally, and gamescope
+itself runs fullscreen on the host Wayland compositor and scales the
+4:3 image cleanly with pillarboxing (`-S fit`). If you run without
+`programs.gamescope.capSysNice = true` on NixOS, gamescope may print a
+harmless `No CAP_SYS_NICE` warning and continue at normal priority.

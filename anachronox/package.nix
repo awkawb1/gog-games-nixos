@@ -5,8 +5,19 @@
   lgogdownloader,
   xdg-utils,
   gamemode,
+  gamescope,
   python3,
-  graphicsDriver ? "prefer-wayland",
+  useGamescope ? true,
+  gamescopeArgs ? [
+    "-f"
+    "-w"
+    "1280"
+    "-h"
+    "960"
+    "-S"
+    "fit"
+  ],
+  graphicsDriver ? (if useGamescope then "auto" else "prefer-wayland"),
   cliInstall ? true,
 }:
 let
@@ -29,7 +40,7 @@ erosanixLib.mkWindowsAppNoCC rec {
     xdg-utils
     gamemode
     python3
-  ];
+  ] ++ lib.optional useGamescope gamescope;
 
   # Runs the first time the launcher is executed (not during `nix build`),
   # so it has network access and isn't constrained by the build sandbox.
@@ -129,22 +140,36 @@ erosanixLib.mkWindowsAppNoCC rec {
     fi
   '';
 
+  # Run inside gamescope by default so the game's 4:3 fullscreen modes
+  # (up to 1280x960 at u_gl_mode 8) actually work on a modern widescreen
+  # Wayland display: direct waylanddrv rejects ChangeDisplaySettings for
+  # non-native modes with DISP_CHANGE_BADMODE (-2) and drops back to
+  # windowed 640x480, while direct XWayland lets Wine fake a mode switch
+  # without the host compositor scaling it up. Gamescope gives Wine a
+  # 1280x960 XWayland display (-w 1280 -h 960) and scales it fullscreen
+  # (-f) onto the host monitor with 4:3 pillarboxing (-S fit).
+  #
+  # Override `gamescopeArgs` (e.g. to pass explicit -W/-H or -S stretch)
+  # or set `useGamescope = false` via flake.nix's callPackage call for
+  # `anachronox`.
   winAppRun = ''
     cd "$WINEPREFIX/drive_c/${installDir}"
-    gamemoderun $WINE anox.exe "$ARGS"
+    ${
+      if useGamescope then
+        ''gamemoderun gamescope ${lib.escapeShellArgs gamescopeArgs} -- $WINE anox.exe "$ARGS"''
+      else
+        ''gamemoderun $WINE anox.exe "$ARGS"''
+    }
   '';
 
-  # The game's "fullscreen" is really an old resolution-switch trick
-  # (drop the X display to 640x480, open a same-sized window at 0,0)
-  # that XWayland doesn't honor properly - the compositor doesn't
-  # actually resize, so the window ends up small/mispositioned instead
-  # of covering the screen. Wine's native Wayland driver handles
-  # fullscreen via real Wayland protocols instead, so prefer it
-  # whenever Wayland is available; falls back to x11drv under a plain
-  # X11 session (WAYLAND_DISPLAY unset) either way. Override via
-  # flake.nix's callPackage call for `anachronox` (valid values: "auto",
-  # "wayland", "prefer-wayland" - see erosanix's mkWindowsAppNoCC) if
-  # this ever needs to be forced back to "auto" for comparison.
+  # Under gamescope, Wine must talk to gamescope's internal XWayland
+  # server via x11drv ("auto") - gamescope itself is the native Wayland
+  # client, and Wine's waylanddrv cannot bind to gamescope. When
+  # useGamescope is disabled, fall back to preferring Wine's native
+  # Wayland driver ("prefer-wayland") so the game stays honestly windowed
+  # instead of hitting XWayland's broken fake-XRandR fullscreen. Override
+  # via flake.nix's callPackage call for `anachronox` (valid values:
+  # "auto", "wayland", "prefer-wayland" - see erosanix's mkWindowsAppNoCC).
   inherit graphicsDriver;
 
   # Saves and settings are both written at runtime under anoxdata/SAVE -

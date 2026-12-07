@@ -108,11 +108,13 @@ that game's own `$out/bin/set-<game>-settings`, alongside the launcher
 symlink, so it's part of the derivation rather than a standalone file.
 
 This flake targets Wayland - defaults (e.g. `anachronox`'s
-`graphicsDriver = "prefer-wayland"`) are chosen for a Wayland session
-first. When a game needs a different value under X11, document the
-override (what to set, and where - usually `flake.nix`'s `callPackage`
-call for that game) in the game's own `README.md` rather than changing
-the default, so Wayland stays the out-of-the-box experience.
+`useGamescope = true`, running `gamescope` natively on Wayland, with
+`graphicsDriver = "prefer-wayland"` when disabled) are chosen for a
+Wayland session first. When a game needs a different value under X11,
+document the override (what to set, and where - usually `flake.nix`'s
+`callPackage` call for that game) in the game's own `README.md` rather
+than changing the default, so Wayland stays the out-of-the-box
+experience.
 
 Every game follows the same env-var convention for GOG auth and
 sideloading, documented in the root `.env.example`:
