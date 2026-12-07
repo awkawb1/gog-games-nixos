@@ -25,6 +25,10 @@ and update it as things are learned or resolved.
   game's own, the parent-folder README if one exists, and the root
   README if it affects shared conventions - in the same pass, not as a
   separate follow-up.
+- **Always add a `Co-Authored-By:` trailer to commits** - credit the AI
+  agent/model on every commit (e.g.
+  `Co-Authored-By: Antigravity <noreply@google.com>`), matching the
+  existing git history.
 
 ## Commands
 
