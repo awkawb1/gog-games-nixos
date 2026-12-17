@@ -13,6 +13,7 @@ lives in its own subdirectory.
 | [RollerCoaster Tycoon 3: Complete Edition](rollercoaster-tycoon/rct3/README.md) | `rct3` | `nix run .#rct3` |
 | [Anachronox](anachronox/README.md) | `anachronox` | `nix run .#anachronox` |
 | [The Elder Scrolls III: Morrowind - GOTY Edition](morrowind/README.md) | `morrowind` | `nix run .#morrowind` |
+| [Rayman Origins](rayman-origins/README.md) | `rayman-origins` | `nix run .#rayman-origins` |
 
 See each game's README for install details and env vars, or
 [rollercoaster-tycoon/README.md](rollercoaster-tycoon/README.md) for
@@ -30,7 +31,7 @@ command, including bare `just`/`just cleanup`, errors out with
 [`just`](https://github.com/casey/just) on `$PATH`, or `nix develop`
 (it's included there).
 
-Wine-based games (`dao`, `rct3`, `anachronox`) use
+Wine-based games (`dao`, `rct3`, `anachronox`, `rayman-origins`) use
 erosanix's `mkWindowsAppNoCC`, which caches installs outside the Nix
 store under `~/.cache/mkWindowsApp`. If a run gets killed or crashes
 mid-install, its wine processes and FUSE mount can be left running;
@@ -60,7 +61,7 @@ into a profile (`environment.systemPackages`, `home.packages`, `nix
 profile install`, ...); `nix run`/`nix build` alone won't register it
 anywhere, since the `Exec=` line is a bare command name that needs to
 already be on `$PATH`. The icon is the generic `applications-games`
-placeholder for all five - the GOG installer (and whatever icon it
+placeholder for all six - the GOG installer (and whatever icon it
 carries) isn't fetched until first run, not at `nix build` time, so
 there's no redistributable game-specific icon available to point at
 here.
@@ -110,7 +111,7 @@ a consuming flake, only the packages/apps themselves are.
    justfile recipes assume the flake attribute name and the nickname
    are the same thing, with no separate mapping anywhere. Wrap it in
    `mkDesktopEntry` (same file) for a `.desktop` entry, matching the
-   existing five.
+   existing games.
 3. Add a row to the table above, and a recipe to the justfile.
 
 GOG installer files (`.exe`/`.bin`) are never committed here - every

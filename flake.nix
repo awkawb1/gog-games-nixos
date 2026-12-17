@@ -116,6 +116,19 @@
             "RolePlaying"
           ];
         };
+        rayman-origins = mkDesktopEntry {
+          name = "rayman-origins";
+          pkg = pkgs.callPackage ./rayman-origins/package.nix {
+            inherit erosanixLib;
+          };
+          exec = "rayman-origins";
+          desktopName = "Rayman Origins";
+          comment = "Rayman Origins (GOG)";
+          categories = [
+            "Game"
+            "ActionGame"
+          ];
+        };
       };
 
       apps.${system} = {
@@ -138,6 +151,10 @@
         morrowind = {
           type = "app";
           program = "${self.packages.${system}.morrowind}/bin/openmw";
+        };
+        rayman-origins = {
+          type = "app";
+          program = "${self.packages.${system}.rayman-origins}/bin/rayman-origins";
         };
       };
 

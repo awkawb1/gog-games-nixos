@@ -20,6 +20,10 @@ learned or resolved; prune entries once they're no longer relevant.
   `1435828767`, gamename `the_elder_scrolls_iii_morrowind_goty_edition_game`
   (API-reported slug, used as-is in `package.nix`) - confirmed working
   via a real `lgogdownloader --download` run.
+- Rayman Origins: product id `1207659234`, gamename `rayman_origins`
+  - confirmed via `lgogdownloader --list=details`: two-part installer
+  (`setup_rayman_origins_1.0.32504_(18757).exe` + `-1.bin`),
+  `basegame_installers` pulls both.
 
 ## Known bugs fixed
 
@@ -104,6 +108,29 @@ learned or resolved; prune entries once they're no longer relevant.
   Vulkan-based device-reset handling doesn't share this bug and skips
   the Mesa GL/EGL path entirely. If `enableVulkan = false` is ever set
   again, expect this to resurface.
+- **Rayman Origins installer aborts in silent mode**: running the
+  GOG installer under Wine with `/SILENT` or `/VERYSILENT` (the
+  switches dao/rct3 use) exits within seconds having installed
+  nothing - Inno's `/LOG` shows `Current Page: Welcome` then
+  `Failed to proceed to next wizard page; aborting` (EAbort).
+  Ruled out during debugging: cwd/entry path (absolute vs relative,
+  parentheses in the filename), free disk space (121G avail), and
+  `/NOGUI` (same abort). The wizard only proceeds when clicked
+  through interactively (Welcome -> Options -> Installing in
+  `/LOG`). `package.nix` therefore unpacks the installer with
+  `innoextract --gog` instead (app/ -> install root) and reproduces
+  the relevant [Run]/.script effects manually: runs the extracted
+  MSVC2008 vcredist_x86 and DirectX Jun2010 redistributables
+  (non-fatally), writes the language registry value, and
+  `winetricks -q xact`. Confirmed via `just debug rayman-origins`:
+  first run extracts + launches fullscreen 1920x1080 under DXVK,
+  settings (`settings-*.reg`) and `Savegame_0` persist to
+  ~/.local/share/rayman-origins/, second run reuses the cached
+  layer. Gameplay past the menus not yet exercised. (An earlier
+  failed attempt also showed a FUSE "Transport endpoint is not
+  connected" on the wineprefix after a long lgogdownloader
+  download - that run's installer never started; the silent-mode
+  abort above reproduces reliably in a plain prefix, unrelated.)
 
 ## Environment quirks (not fixable from package.nix)
 

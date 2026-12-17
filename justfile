@@ -31,6 +31,11 @@ anachronox:
 morrowind:
     nix run .#morrowind
 
+# Rayman Origins
+[group('games')]
+rayman-origins:
+    nix run .#rayman-origins
+
 # Run any game, logged to <game>.log (gitignored) - pass WINEDEBUG to trace wine
 [group('games')]
 debug game winedebug="":
