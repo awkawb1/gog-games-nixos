@@ -116,7 +116,6 @@
             "RolePlaying"
           ];
         };
-        default = self.packages.${system}.dao;
       };
 
       apps.${system} = {
@@ -140,7 +139,6 @@
           type = "app";
           program = "${self.packages.${system}.morrowind}/bin/openmw";
         };
-        default = self.apps.${system}.dao;
       };
 
       devShells.${system}.default = pkgs.mkShell {
