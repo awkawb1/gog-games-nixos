@@ -24,6 +24,9 @@ learned or resolved; prune entries once they're no longer relevant.
   - confirmed via `lgogdownloader --list=details`: two-part installer
   (`setup_rayman_origins_1.0.32504_(18757).exe` + `-1.bin`),
   `basegame_installers` pulls both.
+- Army Men (1998): product id `1337763972`, gamename `army_men` -
+  confirmed via `lgogdownloader --list=details`: single installer
+  (`setup_army_men_2.0.0.6.exe`, version `1.2 (gog-6)`), no DLC.
 
 ## Known bugs fixed
 
@@ -131,6 +134,26 @@ learned or resolved; prune entries once they're no longer relevant.
   connected" on the wineprefix after a long lgogdownloader
   download - that run's installer never started; the silent-mode
   abort above reproduces reliably in a plain prefix, unrelated.)
+- **Army Men menu mouse cursor offset under cnc-ddraw**: confirmed by
+  disassembling `Armymen.exe` (`0x41f4e0`-`0x41f6c0`, `0x420283`) +
+  reading `cnc-ddraw` v7.1.0.0 (`wndproc.c`, `directinput.c`, `dd.c`)
+  and Wine 11.0 (`dinput_main.c`). `Armymen.exe` acquires DirectInput
+  `SysMouse` with `DISCL_EXCLUSIVE | DISCL_FOREGROUND` (`0x5`),
+  maintains its own 640x480 cursor (`cursor.bmp`), and calls
+  `PostMessageA(hwnd, WM_MOUSEMOVE/WM_LBUTTON*, 0, MAKELPARAM(x, y))`
+  with already-640x480 coords. With `fullscreen=true`, `maintas=true`,
+  `adjmouse=true`, `no_dinput_hook=false`: (1) `cnc-ddraw`'s
+  `fake_WndProc` subtracts the pillarbox `x_adjust` and multiplies by
+  `unscale_x/y` on those already-640x480 messages; (2) `cnc-ddraw`'s
+  DirectInput hook downgrades `DISCL_EXCLUSIVE` to
+  `DISCL_NONEXCLUSIVE`, so Wine keeps delivering legacy OS
+  `WM_MOUSEMOVE`/click events at the hidden OS cursor (desynced from
+  the 2x-delta DirectInput `cursor.bmp`). Fixed by setting
+  `lock_mouse_top_left=true` (`x_adjust=y_adjust=0`, `adjmouse=false`
+  -> 1:1 pass-through) and `no_dinput_hook=true` (preserves
+  `DISCL_EXCLUSIVE` -> Wine sets `RIDEV_NOLEGACY` and suppresses
+  conflicting OS mouse messages) in `[Armymen]` of `ddraw.ini`.
+  Confirmed working on a live session through three completed missions.
 
 ## Environment quirks (not fixable from package.nix)
 
@@ -312,6 +335,19 @@ work around.
   wall of missing-texture errors despite a clean load/menu/quit.
   Still untested: actual gameplay beyond the main menu. See "Known
   gaps" in `morrowind/README.md`.
+- **Army Men (1998) - resolved**:
+  `gogGame = "army_men"` (product id `1337763972`), silent Inno Setup
+  install (`/SP- /SUPPRESSMSGBOXES /VERYSILENT`) exits 0 and installs
+  to `GOG Games/Army Men/Armymen.exe`. GOG ships no DirectDraw wrapper
+  - only Windows `.sdb` shims (`ForceDirectDrawEmulation`,
+  `SingleProcAffinity`, etc.) that Wine ignores - so `package.nix`
+  bundles `FunkyFr3sh/cnc-ddraw` (`v7.1.0.0`, `useCncDdraw = true`,
+  `WINEDLLOVERRIDES="ddraw=n,b"`) and pins to core 0 (`taskset -c 0`).
+  Verified through three completed missions: saves (`*.asf` in
+  `SaveGames/` via `fileMap`), custom key/joystick configs
+  (`custom.cfg`, `joystick.cfg`), `ddraw.ini`, and registry
+  (`settings-system.reg` from `Software\The 3DO Company\Army Men`) all
+  persist cleanly to `~/.local/share/army-men/`.
 
 ## Design decisions worth remembering
 

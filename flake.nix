@@ -129,6 +129,19 @@
             "ActionGame"
           ];
         };
+        army-men = mkDesktopEntry {
+          name = "army-men";
+          pkg = pkgs.callPackage ./army-men/package.nix {
+            inherit erosanixLib;
+          };
+          exec = "army-men";
+          desktopName = "Army Men";
+          comment = "Army Men (GOG)";
+          categories = [
+            "Game"
+            "StrategyGame"
+          ];
+        };
       };
 
       apps.${system} = {
@@ -155,6 +168,10 @@
         rayman-origins = {
           type = "app";
           program = "${self.packages.${system}.rayman-origins}/bin/rayman-origins";
+        };
+        army-men = {
+          type = "app";
+          program = "${self.packages.${system}.army-men}/bin/army-men";
         };
       };
 

@@ -36,6 +36,11 @@ morrowind:
 rayman-origins:
     nix run .#rayman-origins
 
+# Army Men
+[group('games')]
+army-men:
+    nix run .#army-men
+
 # Run any game, logged to <game>.log (gitignored) - pass WINEDEBUG to trace wine
 [group('games')]
 debug game winedebug="":
