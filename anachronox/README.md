@@ -8,8 +8,11 @@ or fetched during `nix build` - they're downloaded with
 is cached outside the Nix store (in `$HOME/.cache/mkWindowsApp`) so it
 persists across rebuilds and garbage collections.
 
-**Status: unverified.** This package was written from Lutris's
-community Wine install script for this game, not from a real install.
+**Status: verified.** Confirmed on real runs: silent Inno Setup install
+(`anox.exe`), fullscreen scaling inside `gamescope` with autodetected
+output/game resolutions and ReShade `u_gl_gamma` brightness correction,
+save/settings persistence (`~/.local/share/anachronox/save`), and clean
+exit.
 
 ## Usage
 
@@ -59,10 +62,9 @@ required (even an empty/all-commented-out one) - see the root README.
   helper). To watch/click through the installer's own wizard instead
   (e.g. to debug an install gone wrong), edit `flake.nix`'s
   `callPackage` call for `anachronox` to add `cliInstall = false;`.
-- No `winetricks` dependencies or DXVK/Vulkan config - Lutris's script
-  doesn't call for any, and this is an id Tech 2 (Quake II engine)
-  title that predates widespread Direct3D use, so DXVK likely
-  wouldn't apply anyway.
+- No `winetricks` dependencies or DXVK/Vulkan config - this is an OpenGL
+  / id Tech 2 (Quake II engine) title, so DXVK doesn't apply and none
+  are needed.
 - Runs under [GameMode](https://github.com/FeralInteractive/gamemode)
   (`gamemoderun`) for better CPU/GPU performance while playing, and
   inside [gamescope](https://github.com/ValveSoftware/gamescope) by
