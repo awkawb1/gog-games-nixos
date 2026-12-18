@@ -27,6 +27,12 @@ learned or resolved; prune entries once they're no longer relevant.
 - Army Men (1998): product id `1337763972`, gamename `army_men` -
   confirmed via `lgogdownloader --list=details`: single installer
   (`setup_army_men_2.0.0.6.exe`, version `1.2 (gog-6)`), no DLC.
+- Beneath a Steel Sky (1994): product id `1207658695`, gamename
+  `beneath_a_steel_sky` - confirmed via `lgogdownloader --list=details`:
+  ships both a Windows Inno Setup installer
+  (`setup_beneath_a_steel_sky_1.0_(20270).exe`, 87 MiB) and a Linux
+  MojoSetup installer (`beneath_a_steel_sky_en_gog_2_20150.sh`, 100 MiB).
+  `package.nix` passes `--platform windows` to avoid downloading both.
 
 ## Known bugs fixed
 
@@ -348,6 +354,14 @@ work around.
   (`custom.cfg`, `joystick.cfg`), `ddraw.ini`, and registry
   (`settings-system.reg` from `Software\The 3DO Company\Army Men`) all
   persist cleanly to `~/.local/share/army-men/`.
+- **Beneath a Steel Sky (1994) - resolved**: `gogGame =
+  "beneath_a_steel_sky"` (product id `1207658695`), `innoextract`
+  unpacks `sky.dnr`, `sky.dsk`, and `sky.cpt` (byte-identical to
+  nixpkgs's `scummvm` 2026.4.0 `share/scummvm/sky.cpt`) directly at the
+  extracted root, and `scummvm` runs `sky:sky` (`v0.0372 CD/DOS`)
+  natively (`--fullscreen --aspect-ratio --path=... sky:sky`), no Wine.
+  Verified through live gameplay on Wayland with saves persisting to
+  `~/.local/share/scummvm/saves/SKY-VM.*`.
 
 ## Design decisions worth remembering
 
@@ -431,3 +445,9 @@ work around.
   real) - same caution as the `innoextract` path, it searches for an
   anchor file (`rct2.exe`/`Morrowind.esm`) under `$WINEPREFIX/drive_c`
   rather than assuming a fixed installed path.
+- `beneath-a-steel-sky` installs its wrapper as
+  `$out/bin/beneath-a-steel-sky` rather than `$out/bin/scummvm` (unlike
+  `rct2` -> `openrct2` and `morrowind` -> `openmw`), because ScummVM
+  hosts many GOG games — naming the wrapper after the engine would make
+  multiple ScummVM games collide when installed into the same profile
+  and shadow the standalone `scummvm` binary.

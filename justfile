@@ -41,6 +41,11 @@ rayman-origins:
 army-men:
     nix run .#army-men
 
+# Beneath a Steel Sky
+[group('games')]
+beneath-a-steel-sky:
+    nix run .#beneath-a-steel-sky
+
 # Run any game, logged to <game>.log (gitignored) - pass WINEDEBUG to trace wine
 [group('games')]
 debug game winedebug="":

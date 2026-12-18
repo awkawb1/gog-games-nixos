@@ -142,6 +142,17 @@
             "StrategyGame"
           ];
         };
+        beneath-a-steel-sky = mkDesktopEntry {
+          name = "beneath-a-steel-sky";
+          pkg = pkgs.callPackage ./beneath-a-steel-sky/package.nix { };
+          exec = "beneath-a-steel-sky";
+          desktopName = "Beneath a Steel Sky";
+          comment = "Beneath a Steel Sky (GOG)";
+          categories = [
+            "Game"
+            "AdventureGame"
+          ];
+        };
       };
 
       apps.${system} = {
@@ -172,6 +183,10 @@
         army-men = {
           type = "app";
           program = "${self.packages.${system}.army-men}/bin/army-men";
+        };
+        beneath-a-steel-sky = {
+          type = "app";
+          program = "${self.packages.${system}.beneath-a-steel-sky}/bin/beneath-a-steel-sky";
         };
       };
 

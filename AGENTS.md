@@ -41,6 +41,7 @@ just anachronox           # nix run .#anachronox
 just morrowind            # nix run .#morrowind
 just rayman-origins       # nix run .#rayman-origins
 just army-men             # nix run .#army-men
+just beneath-a-steel-sky  # nix run .#beneath-a-steel-sky
 just debug <game> [winedebug]  # same game, logged to <game>.log, WINEDEBUG unset unless passed
 just cleanup [-n]          # tear down orphaned wine/unionfs state; -n for dry-run
 just clean-layers [-n]     # remove unused ~/.cache/mkWindowsApp layers; -n for dry-run
@@ -90,23 +91,26 @@ the Nix build sandbox. Instead, each package defers to **first run**:
   the Nix store under `~/.cache/mkWindowsApp` (keyed by content hash),
   so they persist across rebuilds and `nix store gc`, and reused on
   subsequent runs without re-downloading.
-- **`rct2`/`morrowind`** have no Wine involved: each is a thin
-  `writeShellScriptBin` wrapper around a stock binary-cached engine
-  reimplementation (`openrct2`, `openmw`). The wrapper downloads the
-  GOG installer with `lgogdownloader` on first run and extracts it
-  with `innoextract` into its own `~/.cache/<game>-data` dir, then
-  execs the engine pointed at that data (`openrct2
-  --rct2-data-path=...` / `openmw --data-local=... --content ...`).
-  Both engines are full reimplementations that only read extracted
-  asset files - they never run the original Windows `.exe`, so (unlike
-  the Wine-based games) there's no executable-name ambiguity to worry
-  about. Both also take a `useWine` argument (default `false`) that
-  switches to erosanix's `mkWindowsAppNoCC` instead (same pattern as
-  the Wine-based games above) - still only to produce the data files
-  for the native engine binary, never to run the original `.exe`. It
-  exists as a fallback in case `innoextract` (which only unpacks
-  files, skipping any `[Registry]`/`[Run]` installer script logic)
-  ever turns out to miss something `innoextract`-only can't fix.
+- **`rct2`/`morrowind`/`beneath-a-steel-sky`** have no Wine involved:
+  each is a thin `writeShellScriptBin` wrapper around a stock
+  binary-cached engine reimplementation (`openrct2`, `openmw`,
+  `scummvm`). The wrapper downloads the GOG installer with
+  `lgogdownloader` on first run and extracts it with `innoextract` into
+  its own `~/.cache/<game>-data` dir, then execs the engine pointed at
+  that data (`openrct2 --rct2-data-path=...` / `openmw --data-local=...
+  --content ...` / `scummvm --path=... sky:sky`). All three engines are
+  full reimplementations that only read extracted asset files - they
+  never run the original Windows `.exe`, so (unlike the Wine-based
+  games) there's no executable-name ambiguity to worry about. `rct2` and
+  `morrowind` also take a `useWine` argument (default `false`) that
+  switches to erosanix's `mkWindowsAppNoCC` instead (same pattern as the
+  Wine-based games above) - still only to produce the data files for the
+  native engine binary, never to run the original `.exe`. It exists as a
+  fallback in case `innoextract` (which only unpacks files, skipping any
+  `[Registry]`/`[Run]` installer script logic) ever turns out to miss
+  something `innoextract`-only can't fix. (`beneath-a-steel-sky` omits
+  `useWine` since GOG's installer only wraps plain DOS data files with
+  no Windows registry/script logic.)
 
 A game's own settings-editing script (e.g. `set-dao-settings.py`)
 lives next to its `package.nix`, not in `scripts/` (repo-wide tooling
