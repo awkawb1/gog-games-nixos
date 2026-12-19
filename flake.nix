@@ -155,6 +155,19 @@
             "ActionGame"
           ];
         };
+        call-of-cthulhu-dark-corners-of-the-earth = mkDesktopEntry {
+          name = "call-of-cthulhu-dark-corners-of-the-earth";
+          pkg = pkgs.callPackage ./call-of-cthulhu-dark-corners-of-the-earth/package.nix {
+            inherit erosanixLib;
+          };
+          exec = "call-of-cthulhu-dark-corners-of-the-earth";
+          desktopName = "Call of Cthulhu: Dark Corners of the Earth";
+          comment = "Call of Cthulhu: Dark Corners of the Earth (GOG)";
+          categories = [
+            "Game"
+            "ActionGame"
+          ];
+        };
         beneath-a-steel-sky = mkDesktopEntry {
           name = "beneath-a-steel-sky";
           pkg = pkgs.callPackage ./beneath-a-steel-sky/package.nix { };
@@ -204,6 +217,10 @@
         bioshock-2 = {
           type = "app";
           program = "${self.packages.${system}.bioshock-2}/bin/bioshock-2";
+        };
+        call-of-cthulhu-dark-corners-of-the-earth = {
+          type = "app";
+          program = "${self.packages.${system}.call-of-cthulhu-dark-corners-of-the-earth}/bin/call-of-cthulhu-dark-corners-of-the-earth";
         };
       };
 

@@ -51,6 +51,11 @@ beneath-a-steel-sky:
 bioshock-2:
     nix run .#bioshock-2
 
+# Call of Cthulhu: Dark Corners of the Earth
+[group('games')]
+call-of-cthulhu-dark-corners-of-the-earth:
+    nix run .#call-of-cthulhu-dark-corners-of-the-earth
+
 # Run any game, logged to <game>.log (gitignored) - pass WINEDEBUG to trace wine
 [group('games')]
 debug game winedebug="":
