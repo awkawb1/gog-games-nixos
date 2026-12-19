@@ -6,6 +6,7 @@
   xdg-utils,
   gamemode,
   xrandr,
+  python3,
   enableVulkan ? true,
   cliInstall ? true,
 }:
@@ -48,6 +49,7 @@ erosanixLib.mkWindowsAppNoCC rec {
     xdg-utils
     gamemode
     xrandr
+    python3
   ];
 
   # Runs the first time the launcher is executed (not during `nix build`),
@@ -259,6 +261,7 @@ EOF
   installPhase = ''
     runHook preInstall
     ln -s $out/bin/.launcher $out/bin/${pname}
+    install -Dm755 ${./set-call-of-cthulhu-dark-corners-of-the-earth-settings.py} $out/bin/set-call-of-cthulhu-dark-corners-of-the-earth-settings
     runHook postInstall
   '';
 

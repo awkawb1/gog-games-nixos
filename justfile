@@ -80,3 +80,8 @@ set-dao-settings *args:
 [group('maintenance')]
 set-anachronox-settings *args:
     nix shell .#anachronox -c set-anachronox-settings {{ args }}
+
+# Set Call of Cthulhu: DCoTE's display settings in settings-user.reg (no args for help)
+[group('maintenance')]
+set-call-of-cthulhu-dark-corners-of-the-earth-settings *args:
+    nix shell .#call-of-cthulhu-dark-corners-of-the-earth -c set-call-of-cthulhu-dark-corners-of-the-earth-settings {{ args }}
