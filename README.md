@@ -27,7 +27,7 @@ what's shared between the two RCT games.
 
 A `justfile` wraps the common commands - run `just` for the full list
 (launching each game, debug runs, cleaning up orphaned wine state,
-DAO/Anachronox settings). It requires a
+DAO/Anachronox/Call of Cthulhu settings). It requires a
 `.env` file to exist (copy `.env.example` to `.env`, even if you leave
 everything commented out) and loads it automatically - every `just`
 command, including bare `just`/`just cleanup`, errors out with
