@@ -461,7 +461,8 @@ work around.
   for this: sed's `/` delimiter breaks on values containing a slash or
   other regex-special character, which a generic by-value-content
   interface would eventually hit.
-- Settings scripts (`set-dao-settings.py`, `set-anachronox-settings.py`)
+- Settings scripts (`set-dao-settings.py`, `set-anachronox-settings.py`,
+  `set-call-of-cthulhu-dark-corners-of-the-earth-settings.py`)
   live next to their game's `package.nix`, not in `scripts/` (which is
   for repo-wide tooling like `cleanup-failed-runs.sh`), and are built
   into that game's own derivation - `installPhase` installs each as
@@ -470,7 +471,20 @@ work around.
   lets stdenv's `patchShebangs` rewrite to an exact store path. The
   `set-*-settings` justfile recipes run them via `nix shell .#<game> -c
   set-<game>-settings ...` rather than calling the file directly, since
-  they're no longer standalone scripts outside the Nix store.
+  they're no longer standalone scripts outside the Nix store. The
+  Cthulhu script is the odd one out format-wise: it edits the
+  UTF-16LE-with-BOM `settings-user.reg` export (package.nix's
+  winAppPreRun/winAppPostRun registry persistence) rather than a text
+  config, converting `dword:` hex <-> the decimal users type and
+  preserving the original encoding/BOM/CRLF byte-for-byte so
+  `wine reg import` still accepts it; values stored in `.reg` types
+  it doesn't rewrite (`hex:`, ...) are rejected rather than mangled,
+  and the encrypted `Options\Configuration.Data` is untouched. It
+  also finds the checkout for `--run` by walking up from the script
+  and the cwd looking for `flake.nix`, instead of assuming
+  `parent.parent` like the older two - an installed copy in the Nix
+  store has no `flake.nix` next to it, so `parent.parent` there is a
+  store path, not the repo.
 - Flake attribute names (`packages.${system}.*`/`apps.${system}.*` in
   `flake.nix`) are the same short nicknames used everywhere else (`dao`,
   `rct2`, `rct3`, `anachronox`), not the packages' own descriptive
