@@ -78,6 +78,29 @@ is required (even an empty/all-commented-out one) - see the root README.
   default, `winAppPreRun` bumps the registry resolution to the
   display's current mode (detected via `xrandr`). A resolution later
   chosen in the Settings launcher is left alone.
+- Any display setting in that registry export - resolution, refresh
+  rate, anti-aliasing (`MultisampleMode`), subtitles
+  (`ActivateSubtitles`), adapter/language, or anything else under
+  `...\Call Of Cthulhu DCoTE\Settings` - can be set directly with
+  `just set-call-of-cthulhu-dark-corners-of-the-earth-settings`, by
+  registry value name and in decimal, without going through
+  `CoCDCoTELauncher.exe` or hand-editing the UTF-16 `.reg` file:
+  ```
+  just set-call-of-cthulhu-dark-corners-of-the-earth-settings ScreenWidth=1920 ScreenHeight=1080 RefreshRate=60
+  ```
+  Run with no args for help. Validates keys and values before
+  modifying the file (rejecting unknown keys, out-of-range numbers,
+  or values stored in a `.reg` type it doesn't rewrite, without
+  writing), edits `settings-user.reg` in place preserving its
+  UTF-16 encoding (backed up to `settings-user.reg.bak` first), and
+  the next launch's `winAppPreRun` import picks the change up.
+  Requires the game to have been run at least once already, so the
+  file exists - pass `--run` to launch it first if it hasn't been
+  (e.g. `just set-call-of-cthulhu-dark-corners-of-the-earth-settings --run ScreenWidth=1920`).
+  Setting `ScreenWidth=800` won't stick (see Resolution above).
+  This only edits the registry display settings - the encrypted
+  `Options\Configuration.Data` (audio/input options) is untouched;
+  change those in the in-game menu or the Settings launcher.
 - **60 FPS cap**: the game is unstable above 60 FPS (PCGamingWiki:
   basement stairs crash in the prologue, hung-woman room glitch,
   Hogg's Office bookcase crash - all frame-rate dependent;
