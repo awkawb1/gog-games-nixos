@@ -46,6 +46,11 @@ army-men:
 beneath-a-steel-sky:
     nix run .#beneath-a-steel-sky
 
+# BioShock 2
+[group('games')]
+bioshock-2:
+    nix run .#bioshock-2
+
 # Run any game, logged to <game>.log (gitignored) - pass WINEDEBUG to trace wine
 [group('games')]
 debug game winedebug="":

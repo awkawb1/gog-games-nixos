@@ -33,6 +33,14 @@ learned or resolved; prune entries once they're no longer relevant.
   (`setup_beneath_a_steel_sky_1.0_(20270).exe`, 87 MiB) and a Linux
   MojoSetup installer (`beneath_a_steel_sky_en_gog_2_20150.sh`, 100 MiB).
   `package.nix` passes `--platform windows` to avoid downloading both.
+- BioShock 2 (original, 2010 - NOT Remastered): product id
+  `1806891286`, gamename `bioshock_2` - confirmed via
+  `lgogdownloader --list=details` + `innoextract --gog-game-id`:
+  four-part installer (`setup_bioshock_2_1.5.0.019_(25143).exe` +
+  3 `.bin` parts), Inno Setup 5.6.2. An unanchored
+  `--game bioshock_2` also matches the separate
+  `bioshock_2_remastered_game` product (id `1482265668`) -
+  `package.nix` anchors `^bioshock_2$`.
 
 ## Known bugs fixed
 
@@ -362,6 +370,29 @@ work around.
   natively (`--fullscreen --aspect-ratio --path=... sky:sky`), no Wine.
   Verified through live gameplay on Wayland with saves persisting to
   `~/.local/share/scummvm/saves/SKY-VM.*`.
+- **BioShock 2 (original, 2010) - resolved**: `gogGame =
+  "bioshock_2"` (product id `1806891286`), silent Inno Setup install
+  (`/SP- /SUPPRESSMSGBOXES /VERYSILENT`) exits cleanly and installs
+  to `GOG Games/BioShock 2`, real exe
+  `SP/Builds/Binaries/Bioshock2.exe` (the 6.5 KiB
+  `Bioshock2Launcher.exe` stub next to it is skipped). This GOG
+  build is the Steamworks-based binary - `Galaxy.dll`/`Steam.dll`
+  ship in `SP/Builds/Binaries`, there is no `xlive.dll`/GFWL and no
+  MP folder (single-player only; Minerva's Den + Protector Trials
+  are in the base files) - so settings land in
+  `AppData\Roaming\Bioshock2Steam\*.ini`, NOT the
+  `AppData\Roaming\Bioshock2\` folder PCGamingWiki lists for the
+  Windows/GOG build. Initially mapped both candidate folders;
+  a real run wrote only `Bioshock2Steam\`, so the map was pruned
+  to that alone. Saves (`Documents\Bioshock2\SaveGames\*.bsb`) and
+  settings (`Bioshock2SP.ini`/`User.ini`/`Shared.ini`) both persist
+  via `fileMap` to `~/.local/share/bioshock-2/{saves,config}`.
+  DXVK on by default (game defaults to DirectX 10 under it).
+  Verified over two runs: silent install + ~8 min gameplay first
+  run, then a fresh-layer second run where two `.bsb` saves and
+  rewritten `.ini` settings persisted on exit. Known unaddressed:
+  PCGamingWiki's 32-bit 2 GB LAA late-session crash/fragmentation
+  issue - not hit in testing, no LAA patch applied.
 
 ## Design decisions worth remembering
 
