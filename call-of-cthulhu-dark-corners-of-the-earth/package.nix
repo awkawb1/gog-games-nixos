@@ -5,6 +5,7 @@
   lgogdownloader,
   xdg-utils,
   gamemode,
+  xrandr,
   enableVulkan ? true,
   cliInstall ? true,
 }:
@@ -46,6 +47,7 @@ erosanixLib.mkWindowsAppNoCC rec {
     lgogdownloader
     xdg-utils
     gamemode
+    xrandr
   ];
 
   # Runs the first time the launcher is executed (not during `nix build`),
@@ -166,6 +168,26 @@ erosanixLib.mkWindowsAppNoCC rec {
       cp "$DATA_DIR/settings-user.reg" "$WIN_TEMP/dcote-user.reg"
       $WINE reg import "C:\windows\temp\dcote-user.reg" >/dev/null 2>&1 || true
     fi
+
+    # The installer's captured settings default to 800x600, which
+    # renders in a corner of a desktop-sized Wine window instead of
+    # filling it. While ScreenWidth is still that 800 default, bump
+    # the registry resolution to the display's current mode (via
+    # xrandr on XWayland/X11); a resolution later chosen in the
+    # Settings launcher is left alone. Best-effort (`|| true`
+    # throughout): a detection failure must never block launching.
+    SETTINGS_KEY='HKCU\Software\Bethesda Softworks\Call Of Cthulhu DCoTE\Settings'
+    cur_w=$($WINE reg query "$SETTINGS_KEY" /v ScreenWidth 2>/dev/null | grep -o '0x[0-9a-fA-F]*' | head -n1)
+    if [ "$cur_w" = "0x320" ]; then
+      read -r det_w det_h <<EOF
+$(xrandr --current 2>/dev/null | sed -n 's/.*current \([0-9]*\) x \([0-9]*\).*/\1 \2/p' | head -n1)
+EOF
+      if [ -n "$det_w" ] && [ -n "$det_h" ] && [ "$det_w" != "800" ]; then
+        echo "Setting game resolution to ''${det_w}x''${det_h} (detected display mode; was 800x600 default)"
+        $WINE reg add "$SETTINGS_KEY" /v ScreenWidth /t REG_DWORD /d "$det_w" /f >/dev/null 2>&1 || true
+        $WINE reg add "$SETTINGS_KEY" /v ScreenHeight /t REG_DWORD /d "$det_h" /f >/dev/null 2>&1 || true
+      fi
+    fi
   '';
 
   # Launches the real game binary directly, skipping the
@@ -175,6 +197,13 @@ erosanixLib.mkWindowsAppNoCC rec {
   winAppRun = ''
     gameExe=$(find "$WINEPREFIX/drive_c" -iname 'CoCMainWin32.exe' 2>/dev/null | head -n1)
     cd "$(dirname "$gameExe")"
+
+    # Wine 11.0's builtin wmvcore.dll delay-loads the unimplemented
+    # winegstreamer_create_wm_sync_reader when the game plays its WMV
+    # intros, aborting CoCMainWin32.exe before the menu. Disabling
+    # wmvcore makes the ASF reader fail gracefully instead, so the
+    # game skips the WMV intros/cutscenes and reaches the menu.
+    export WINEDLLOVERRIDES="''${WINEDLLOVERRIDES:+$WINEDLLOVERRIDES;}wmvcore=d"
 
     # The game is unstable above 60 FPS (PCGamingWiki: basement
     # stairs crash in the prologue, hung-woman room glitch,
