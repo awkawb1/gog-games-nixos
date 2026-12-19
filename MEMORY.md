@@ -41,6 +41,13 @@ learned or resolved; prune entries once they're no longer relevant.
   `--game bioshock_2` also matches the separate
   `bioshock_2_remastered_game` product (id `1482265668`) -
   `package.nix` anchors `^bioshock_2$`.
+- Call of Cthulhu: Dark Corners of the Earth (2006): product id
+  `1189711155`, gamename
+  `call_of_cthulhu_dark_corners_of_the_earth_game` - single installer
+  file (`setup_call_of_cthulhu_dark_corners_of_the_earth_1.0(a)_(33564).exe`,
+  build 1.0(A)), Inno Setup 5.6.2, no DLC. Real exe
+  `Engine/CoCMainWin32.exe` (per GOG's `goggame-*.info` playTask);
+  `Engine/CoCDCoTELauncher.exe` is only the .NET Settings tool.
 
 ## Known bugs fixed
 
@@ -168,6 +175,37 @@ learned or resolved; prune entries once they're no longer relevant.
   `DISCL_EXCLUSIVE` -> Wine sets `RIDEV_NOLEGACY` and suppresses
   conflicting OS mouse messages) in `[Armymen]` of `ddraw.ini`.
   Confirmed working on a live session through three completed missions.
+- **Call of Cthulhu crashes on launch playing WMV intros (Wine 11.0
+  `wmvcore.dll` delay-loads unimplemented
+  `winegstreamer_create_wm_sync_reader`)**: log showed DXVK creating
+  its device fine, then `DelayLoadFailureHook failed to delay load
+  winegstreamer.dll.winegstreamer_create_wm_sync_reader` + `wine:
+  Call ... to unimplemented function ..., aborting` (Wine crash
+  dialog). Binary-searching Wine's i386 DLLs showed the only
+  importer of that symbol is `wmvcore.dll` (reached via `qasf.dll` /
+  the MF source reader) - neither `mfplat` nor `winegstreamer`
+  overrides help, since the function is absent from 11.0's
+  `winegstreamer.dll` exports entirely (disabling `mfplat=d` was
+  tried first and changed nothing). Native-codec routes also fail:
+  the bundled `Installers/Codecs/WM9Codecs.exe` exits without
+  installing (it requires Windows Media Player 7+, which Wine's
+  `wmp.dll` stub doesn't satisfy - confirmed live: it pops that
+  exact dialog), and winetricks has no working WMP-codecs verb
+  (`allcodecs` explicitly excludes WMP; no `wmcodecs` verb exists).
+  Fixed by `WINEDLLOVERRIDES="...;wmvcore=d"` in `winAppRun`: the ASF
+  reader then fails gracefully (`Library wmvcore.dll ... not found`
+  via `qasf.dll`) and the game skips the WMV intros/cutscenes,
+  reaching the main menu (in-engine menu background confirmed on
+  screen). Videos are the cost - revisit if Wine devel/Proton
+  implements the sync reader. Related first-run wart fixed in the
+  same pass: the installer's captured settings default to 800x600,
+  rendering in a corner of the desktop-sized Wine window;
+  `winAppPreRun` now bumps `ScreenWidth`/`ScreenHeight` to the
+  `xrandr`-detected mode while the registry still holds the 800
+  default (a launcher-chosen resolution is left alone). Verified:
+  silent reinstall from local installer files, log line `Setting
+  game resolution to 1920x1080`, zero aborts, fullscreen `CoCDCOTE`
+  window at the menu.
 
 ## Environment quirks (not fixable from package.nix)
 
