@@ -61,6 +61,11 @@ call-of-cthulhu-dark-corners-of-the-earth:
 carmageddon-tdr-2000:
     nix run .#carmageddon-tdr-2000
 
+# Day of the Tentacle Remastered
+[group('games')]
+day-of-the-tentacle-remastered:
+    nix run .#day-of-the-tentacle-remastered
+
 # Run any game, logged to <game>.log (gitignored) - pass WINEDEBUG to trace wine
 [group('games')]
 debug game winedebug="":

@@ -192,6 +192,17 @@
             "AdventureGame"
           ];
         };
+        day-of-the-tentacle-remastered = mkDesktopEntry {
+          name = "day-of-the-tentacle-remastered";
+          pkg = pkgs.callPackage ./day-of-the-tentacle-remastered/package.nix { };
+          exec = "day-of-the-tentacle-remastered";
+          desktopName = "Day of the Tentacle Remastered";
+          comment = "Day of the Tentacle Remastered (GOG)";
+          categories = [
+            "Game"
+            "AdventureGame"
+          ];
+        };
       };
 
       apps.${system} = {
@@ -238,6 +249,10 @@
         carmageddon-tdr-2000 = {
           type = "app";
           program = "${self.packages.${system}.carmageddon-tdr-2000}/bin/carmageddon-tdr-2000";
+        };
+        day-of-the-tentacle-remastered = {
+          type = "app";
+          program = "${self.packages.${system}.day-of-the-tentacle-remastered}/bin/day-of-the-tentacle-remastered";
         };
       };
 

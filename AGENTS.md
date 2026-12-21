@@ -45,6 +45,7 @@ just beneath-a-steel-sky  # nix run .#beneath-a-steel-sky
 just bioshock-2           # nix run .#bioshock-2
 just call-of-cthulhu-dark-corners-of-the-earth  # nix run .#call-of-cthulhu-dark-corners-of-the-earth
 just carmageddon-tdr-2000  # nix run .#carmageddon-tdr-2000
+just day-of-the-tentacle-remastered  # nix run .#day-of-the-tentacle-remastered
 just debug <game> [winedebug]  # same game, logged to <game>.log, WINEDEBUG unset unless passed
 just cleanup [-n]          # tear down orphaned wine/unionfs state; -n for dry-run
 just clean-layers [-n]     # remove unused ~/.cache/mkWindowsApp layers; -n for dry-run
@@ -114,6 +115,12 @@ the Nix build sandbox. Instead, each package defers to **first run**:
   something `innoextract`-only can't fix. (`beneath-a-steel-sky` omits
   `useWine` since GOG's installer only wraps plain DOS data files with
   no Windows registry/script logic.)
+- **Native GOG Linux games** (`day-of-the-tentacle-remastered`) also
+  skip Wine: a `writeShellScriptBin` wrapper downloads GOG's Linux
+  MojoSetup `.sh` installer (`--platform linux`) on first run, unpacks
+  `data/noarch` with `bsdtar` into `~/.cache/<game>-data`, and launches
+  the game's own native binary inside a `buildFHSEnv` with the required
+  runtime libraries (keeping the cached files unpatched across Nix GC).
 
 A game's own settings-editing script (e.g. `set-dao-settings.py`)
 lives next to its `package.nix`, not in `scripts/` (repo-wide tooling

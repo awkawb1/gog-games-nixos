@@ -19,6 +19,7 @@ lives in its own subdirectory.
 | [BioShock 2](bioshock-2/README.md) | `bioshock-2` | `nix run .#bioshock-2` |
 | [Call of Cthulhu: Dark Corners of the Earth](call-of-cthulhu-dark-corners-of-the-earth/README.md) | `call-of-cthulhu-dark-corners-of-the-earth` | `nix run .#call-of-cthulhu-dark-corners-of-the-earth` |
 | [Carmageddon TDR 2000](carmageddon-tdr-2000/README.md) | `carmageddon-tdr-2000` | `nix run .#carmageddon-tdr-2000` |
+| [Day of the Tentacle Remastered](day-of-the-tentacle-remastered/README.md) | `day-of-the-tentacle-remastered` | `nix run .#day-of-the-tentacle-remastered` |
 
 See each game's README for install details and env vars, or
 [rollercoaster-tycoon/README.md](rollercoaster-tycoon/README.md) for
@@ -66,7 +67,7 @@ into a profile (`environment.systemPackages`, `home.packages`, `nix
 profile install`, ...); `nix run`/`nix build` alone won't register it
 anywhere, since the `Exec=` line is a bare command name that needs to
 already be on `$PATH`. The icon is the generic `applications-games`
-placeholder for all eleven - the GOG installer (and whatever icon it
+placeholder for all twelve - the GOG installer (and whatever icon it
 carries) isn't fetched until first run, not at `nix build` time, so
 there's no redistributable game-specific icon available to point at
 here.

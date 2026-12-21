@@ -54,6 +54,13 @@ learned or resolved; prune entries once they're no longer relevant.
   (`setup_carmageddon_tdr2k_1.0_(17943).exe`, version `1.0`), no
   separate DLC (The Nosebleed Pack is included in the base files). Real
   exe `TDR2000.exe` at install root `GOG Games/Carmageddon TDR2K`.
+- Day of the Tentacle Remastered (2016): product id `1456922969`,
+  gamename `day_of_the_tentacle_remastered` - confirmed via
+  `lgogdownloader --list=details` and live download: ships Windows
+  (`1.3.11 (B)`), macOS (`1.4 (B)`), and Linux (`1.4.1 (gog-2)`)
+  installers. `package.nix` uses the native Linux MojoSetup installer
+  (`--platform linux`, `gog_day_of_the_tentacle_remastered_2.1.0.2.sh`,
+  2.15 GiB, single file, no DLC).
 
 ## Known bugs fixed
 
@@ -463,6 +470,27 @@ work around.
   persisted cleanly to `~/.local/share/carmageddon-tdr-2000/config/`,
   and the run exited 0 with no leftover processes or mounts. Still
   untested: gameplay past the main menu and `Save/` persistence.
+- **Day of the Tentacle Remastered (Linux, 2016) - verified
+  (2026-12-21)**: `gogGame = "day_of_the_tentacle_remastered"`
+  (product id `1456922969`), first native GOG Linux binary package in
+  this repo (no Wine). `bsdtar --strip-components=2 -xf <sh> -C
+  <stage> data/noarch` unpacks the MojoSetup zip cleanly with `rc=0`
+  (unlike `unzip`, which returns `rc=1` for the shell-script prefix
+  warning). The shipped `game/Dott` binary and bundled
+  `game/lib/libfmod.so.8` (`RPATH=$ORIGIN/lib`) are 32-bit x86
+  (`i386`, `/lib/ld-linux.so.2`), dynamically linking `libGL.so.1` and
+  `dlopen()`ing 32-bit X11 (`libX11`, `libXcursor`, `libXext`,
+  `libXinerama`, `libXi`, `libXrandr`, `libXss`, `libXxf86vm`),
+  PulseAudio/ALSA (`libpulse`, `libpulse-simple`, `libasound`), and
+  `libudev`. Wrapped in `buildFHSEnv` with **`multiArch = true`**
+  (required — without `multiArch = true`, `buildFHSEnv` omits
+  `/lib/ld-linux.so.2` and `./Dott` fails with `No such file or
+  directory`). Keeping `Dott` unpatched in
+  `~/.cache/day-of-the-tentacle-remastered-data` avoids baking Nix
+  store glibc paths into the cache across GC. Verified live on Wayland
+  (COSMIC via XWayland): graphics, audio, input, native
+  `~/.local/share/doublefine/dott/{settings.rc,savedata/global.gsv}`
+  writes, and clean exit (`rc=0`).
 
 ## Design decisions worth remembering
 
