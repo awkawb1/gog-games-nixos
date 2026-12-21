@@ -48,6 +48,12 @@ learned or resolved; prune entries once they're no longer relevant.
   build 1.0(A)), Inno Setup 5.6.2, no DLC. Real exe
   `Engine/CoCMainWin32.exe` (per GOG's `goggame-*.info` playTask);
   `Engine/CoCDCoTELauncher.exe` is only the .NET Settings tool.
+- Carmageddon TDR 2000 (2000): product id `1146738698`, gamename
+  `carmageddon_tdr_2000` - confirmed via `lgogdownloader --list=details`
+  and `innoextract --gog-game-id`: single installer file
+  (`setup_carmageddon_tdr2k_1.0_(17943).exe`, version `1.0`), no
+  separate DLC (The Nosebleed Pack is included in the base files). Real
+  exe `TDR2000.exe` at install root `GOG Games/Carmageddon TDR2K`.
 
 ## Known bugs fixed
 
@@ -431,6 +437,32 @@ work around.
   rewritten `.ini` settings persisted on exit. Known unaddressed:
   PCGamingWiki's 32-bit 2 GB LAA late-session crash/fragmentation
   issue - not hit in testing, no LAA patch applied.
+- **Carmageddon TDR 2000 (2000) - verified to main menu (2026-12-21)**:
+  `gogGame = "carmageddon_tdr_2000"` (product id `1146738698`),
+  installs to `GOG Games/Carmageddon TDR2K/TDR2000.exe`. Two quirks
+  confirmed in scratch tests and wired into `package.nix`:
+  1. **Silent installer abort**: `/VERYSILENT` aborts immediately with
+     `Failed to proceed to next wizard page; aborting` (EAbort, same as
+     Rayman Origins). Running with `/LANG=English /SP-
+     /SUPPRESSMSGBOXES` (without `/VERYSILENT`, matching Lutris's GOG
+     script) lets the wizard window auto-advance unattended to
+     completion.
+  2. **D3D7 mode-setting fails on single-mode Wayland/XWayland
+     displays**: plain launch, `-f`, nested `gamescope` (at both
+     1024x768 and 640x480), forced Intel Mesa (`DRI_PRIME=0`), and
+     editing `TDR2000.gfx` to `1920,1080` all abort before the menu
+     with `TRenderDevice_D3D::EnumCreateDevice FAILED: FindDisplayMode`
+     in `dbg.txt` (`SetDisplayMode(640x480x16)` fails). Running inside
+     Wine's emulated virtual desktop
+     (`explorer /desktop=tdr,1024x768`, `virtualDesktop = "1024x768"`
+     default) succeeds and reaches the main menu (`enableVulkan = false`,
+     D3D7 via `wined3d`).
+  Verified end-to-end via `just debug carmageddon-tdr-2000` (local
+  installer): unattended install built and committed the `mkWindowsApp`
+  app layer, `ASSETS/options.txt`, `TDR2000.gfx`, and `TDR2000.snd`
+  persisted cleanly to `~/.local/share/carmageddon-tdr-2000/config/`,
+  and the run exited 0 with no leftover processes or mounts. Still
+  untested: gameplay past the main menu and `Save/` persistence.
 
 ## Design decisions worth remembering
 

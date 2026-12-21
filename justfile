@@ -56,6 +56,11 @@ bioshock-2:
 call-of-cthulhu-dark-corners-of-the-earth:
     nix run .#call-of-cthulhu-dark-corners-of-the-earth
 
+# Carmageddon TDR 2000
+[group('games')]
+carmageddon-tdr-2000:
+    nix run .#carmageddon-tdr-2000
+
 # Run any game, logged to <game>.log (gitignored) - pass WINEDEBUG to trace wine
 [group('games')]
 debug game winedebug="":

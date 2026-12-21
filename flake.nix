@@ -168,6 +168,19 @@
             "ActionGame"
           ];
         };
+        carmageddon-tdr-2000 = mkDesktopEntry {
+          name = "carmageddon-tdr-2000";
+          pkg = pkgs.callPackage ./carmageddon-tdr-2000/package.nix {
+            inherit erosanixLib;
+          };
+          exec = "carmageddon-tdr-2000";
+          desktopName = "Carmageddon TDR 2000";
+          comment = "Carmageddon TDR 2000 (GOG)";
+          categories = [
+            "Game"
+            "SportsGame"
+          ];
+        };
         beneath-a-steel-sky = mkDesktopEntry {
           name = "beneath-a-steel-sky";
           pkg = pkgs.callPackage ./beneath-a-steel-sky/package.nix { };
@@ -221,6 +234,10 @@
         call-of-cthulhu-dark-corners-of-the-earth = {
           type = "app";
           program = "${self.packages.${system}.call-of-cthulhu-dark-corners-of-the-earth}/bin/call-of-cthulhu-dark-corners-of-the-earth";
+        };
+        carmageddon-tdr-2000 = {
+          type = "app";
+          program = "${self.packages.${system}.carmageddon-tdr-2000}/bin/carmageddon-tdr-2000";
         };
       };
 
