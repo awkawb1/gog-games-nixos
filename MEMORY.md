@@ -63,9 +63,12 @@ learned or resolved; prune entries once they're no longer relevant.
   2.15 GiB, single file, no DLC).
 - Deus Ex: Game of the Year Edition (2000): product id `1207658995`,
   gamename `deus_ex` (single installer
-  `setup_deus_ex_goty_1.112fm(revision_1.6.3.0)_(51757).exe`, ~525 MiB).
-  Confirmed via `lgogdownloader --list=details`,
-  `innoextract --gog-game-id`, and live install.
+  `setup_deus_ex_goty_1.112fm(revision_1.6.3.0)_(51757).exe`, ~525 MiB);
+  official free DLC Deus Ex Revision Mod: product id `1525634891`, DLC
+  gamename `deus_ex_revision_mod` (two-part installer
+  `setup_deus_ex_revision_1.112fm(revision_1.6.3.0)_(51757).exe` +
+  `-1.bin`, ~3.29 GiB). Confirmed via `lgogdownloader --list=details`,
+  `innoextract --gog-game-id`, and live installs.
 
 ## Known bugs fixed
 
@@ -224,6 +227,20 @@ learned or resolved; prune entries once they're no longer relevant.
   silent reinstall from local installer files, log line `Setting
   game resolution to 1920x1080`, zero aborts, fullscreen `CoCDCOTE`
   window at the menu.
+- **Deus Ex: Revision hangs on launch under Wine 11.0 (`RGalaxy.dll`
+  deadlock)**: both `OpenGLDrv` and `D3D9Drv` (DXVK) hung immediately
+  on startup with repeating
+  `err:sync:RtlpWaitForCriticalSection section 1067B670 "?" wait timed
+  out in thread ..., blocked by 00ec, retrying (60 sec)` right after
+  Aureal A3D CLSID lookup errors. Checking PE `ImageBase`/`SizeOfImage`
+  across `Revision/System/*.dll` showed `0x1067B670` is directly inside
+  `RGalaxy.dll` (`0x10600000 + 0x000a1000`, `AudioDevice=RGalaxy.GalaxyAudioSubsystem`).
+  Fixed by pre-seeding `Revision.ini` in `winAppInstall` with
+  `AudioDevice=ALAudio.ALAudioSubsystem` (Revision's bundled OpenAL
+  driver, `ALAudio.dll` + `OpenAL32.dll`) and `FirstRun=1100` (so the
+  first-run wizard doesn't override `D3D9Drv` or `ALAudio`). Confirmed
+  via an ~9-minute live gameplay session at `1920x1080` under DXVK
+  with zero deadlocks, audio working, saves persisting, and clean exit.
 
 ## Environment quirks (not fixable from package.nix)
 
@@ -516,6 +533,22 @@ work around.
   through DXVK (`1920x1080` swapchain), `DeusEx.ini`/`User.ini`
   persisted to `~/.local/share/deus-ex/config/`, clean exit. Gameplay
   past menus and `Save/` persistence not yet exercised.
+- **Deus Ex: Revision (GOG DLC) - verified (2026-12-22)**: installs
+  base `deus_ex` (`1207658995`) followed by official DLC
+  `deus_ex_revision_mod` (`1525634891`) via
+  `--include basegame_installers,dlc_installers` (both silent Inno
+  Setup `rc=0`; Revision auto-detects `GOG Games/Deus Ex GOTY` from
+  GOG's registry key and installs into `Revision/`), launching
+  `Revision/System/Revision.exe`. Pre-seeds `Revision.ini` /
+  `RevisionUser.ini` from `RevisionDefault.ini` / `RevisionDefUser.ini`
+  (with `FirstRun=1100` and `AudioDevice=ALAudio.ALAudioSubsystem` to
+  avoid the `RGalaxy.dll` deadlock above) so `fileMap` never creates
+  0-byte INIs, and bumps the `1024x768` default to the `xrandr`-detected
+  display mode on first run (`sed -i --follow-symlinks`). Verified
+  through ~9 min of live gameplay on Wayland at `1920x1080` under DXVK
+  (`D3D9Drv`) with saves (`Save0001`/`Save-003` `01_NYC_UNATCOIsland.dxs`)
+  and config (`Revision.ini`/`RevisionUser.ini`) persisting to
+  `~/.local/share/deus-ex-revision/` and clean exit.
 
 ## Design decisions worth remembering
 

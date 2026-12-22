@@ -2,6 +2,8 @@
 
 Runs the GOG, DRM-free build of Deus Ex: Game of the Year Edition
 (2000, Ion Storm) through Wine, using erosanix's `mkWindowsAppNoCC`.
+For the Revision overhaul mod, see [../revision/README.md](../revision/README.md)
+(or [../README.md](../README.md) for how the two packages relate).
 
 The game's files are **not** vendored or fetched during `nix build` -
 they're downloaded with `lgogdownloader` the first time you actually run

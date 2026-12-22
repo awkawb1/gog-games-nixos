@@ -71,6 +71,11 @@ day-of-the-tentacle-remastered:
 deus-ex:
     nix run .#deus-ex
 
+# Deus Ex: Revision
+[group('games')]
+deus-ex-revision:
+    nix run .#deus-ex-revision
+
 # Run any game, logged to <game>.log (gitignored) - pass WINEDEBUG to trace wine
 [group('games')]
 debug game winedebug="":

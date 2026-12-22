@@ -216,6 +216,19 @@
             "RolePlaying"
           ];
         };
+        deus-ex-revision = mkDesktopEntry {
+          name = "deus-ex-revision";
+          pkg = pkgs.callPackage ./deus-ex/revision/package.nix {
+            inherit erosanixLib;
+          };
+          exec = "deus-ex-revision";
+          desktopName = "Deus Ex: Revision";
+          comment = "Deus Ex: Revision (GOG)";
+          categories = [
+            "Game"
+            "RolePlaying"
+          ];
+        };
       };
 
       apps.${system} = {
@@ -270,6 +283,10 @@
         deus-ex = {
           type = "app";
           program = "${self.packages.${system}.deus-ex}/bin/deus-ex";
+        };
+        deus-ex-revision = {
+          type = "app";
+          program = "${self.packages.${system}.deus-ex-revision}/bin/deus-ex-revision";
         };
       };
 
