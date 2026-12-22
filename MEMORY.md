@@ -69,6 +69,12 @@ learned or resolved; prune entries once they're no longer relevant.
   `setup_deus_ex_revision_1.112fm(revision_1.6.3.0)_(51757).exe` +
   `-1.bin`, ~3.29 GiB). Confirmed via `lgogdownloader --list=details`,
   `innoextract --gog-game-id`, and live installs.
+- Dex (2015): product id `1929434313`, gamename `dex` - confirmed via
+  `lgogdownloader --list=details` and live download: ships Windows,
+  macOS, and Linux (`6.0.0.0 Build 5553`,
+  `dex_en_6_0_0_0_build_5553_17130.sh`, ~2.02 GiB) installers, plus
+  obsolete older Linux patches (`5.2.1.1`..`5.4.0.0`) that
+  `--include basegame_installers` excludes.
 
 ## Known bugs fixed
 
@@ -549,6 +555,21 @@ work around.
   (`D3D9Drv`) with saves (`Save0001`/`Save-003` `01_NYC_UNATCOIsland.dxs`)
   and config (`Revision.ini`/`RevisionUser.ini`) persisting to
   `~/.local/share/deus-ex-revision/` and clean exit.
+- **Dex (Linux, 2015) - verified (2026-12-22)**: `gogGame = "dex"`
+  (product id `1929434313`), native Linux Unity build wrapped in a
+  `multiArch` `buildFHSEnv` (same pattern as
+  `day-of-the-tentacle-remastered`, no Wine). `bsdtar --strip-components=2
+  -xf <sh> -C <stage> data/noarch` unpacks cleanly into
+  `~/.cache/dex-data`. Main binary `game/Dex.x86` is 32-bit x86
+  (`i386`, `/lib/ld-linux.so.2`), while `GamepadConfigTool.x86_64`
+  (launched via `--config`/`-t`) is 64-bit. Unity's optional GTK2
+  `ScreenSelector.so` plugin is intentionally left without `gtk2` in
+  `multiPkgs` because `gtk2` is marked broken in nixpkgs (scheduled for
+  removal before NixOS 27.05) — Unity skips it cleanly and launches
+  directly into the game. Verified live on Wayland (COSMIC via
+  XWayland) at `1920x1080`, writing native Unity state to
+  `~/.config/unity3d/Dreadlocks Ltd/Dex/{prefs,Player.log}` with clean
+  exit (`rc=0`).
 
 ## Design decisions worth remembering
 

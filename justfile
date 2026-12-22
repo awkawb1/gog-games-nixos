@@ -76,6 +76,11 @@ deus-ex:
 deus-ex-revision:
     nix run .#deus-ex-revision
 
+# Dex
+[group('games')]
+dex:
+    nix run .#dex
+
 # Run any game, logged to <game>.log (gitignored) - pass WINEDEBUG to trace wine
 [group('games')]
 debug game winedebug="":

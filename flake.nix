@@ -229,6 +229,17 @@
             "RolePlaying"
           ];
         };
+        dex = mkDesktopEntry {
+          name = "dex";
+          pkg = pkgs.callPackage ./dex/package.nix { };
+          exec = "dex";
+          desktopName = "Dex";
+          comment = "Dex (GOG)";
+          categories = [
+            "Game"
+            "RolePlaying"
+          ];
+        };
       };
 
       apps.${system} = {
@@ -287,6 +298,10 @@
         deus-ex-revision = {
           type = "app";
           program = "${self.packages.${system}.deus-ex-revision}/bin/deus-ex-revision";
+        };
+        dex = {
+          type = "app";
+          program = "${self.packages.${system}.dex}/bin/dex";
         };
       };
 

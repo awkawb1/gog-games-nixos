@@ -48,6 +48,7 @@ just carmageddon-tdr-2000  # nix run .#carmageddon-tdr-2000
 just day-of-the-tentacle-remastered  # nix run .#day-of-the-tentacle-remastered
 just deus-ex               # nix run .#deus-ex
 just deus-ex-revision      # nix run .#deus-ex-revision
+just dex                   # nix run .#dex
 just debug <game> [winedebug]  # same game, logged to <game>.log, WINEDEBUG unset unless passed
 just cleanup [-n]          # tear down orphaned wine/unionfs state; -n for dry-run
 just clean-layers [-n]     # remove unused ~/.cache/mkWindowsApp layers; -n for dry-run
@@ -117,7 +118,7 @@ the Nix build sandbox. Instead, each package defers to **first run**:
   something `innoextract`-only can't fix. (`beneath-a-steel-sky` omits
   `useWine` since GOG's installer only wraps plain DOS data files with
   no Windows registry/script logic.)
-- **Native GOG Linux games** (`day-of-the-tentacle-remastered`) also
+- **Native GOG Linux games** (`day-of-the-tentacle-remastered`, `dex`) also
   skip Wine: a `writeShellScriptBin` wrapper downloads GOG's Linux
   MojoSetup `.sh` installer (`--platform linux`) on first run, unpacks
   `data/noarch` with `bsdtar` into `~/.cache/<game>-data`, and launches
