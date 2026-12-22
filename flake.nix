@@ -142,6 +142,19 @@
             "StrategyGame"
           ];
         };
+        bioshock = mkDesktopEntry {
+          name = "bioshock";
+          pkg = pkgs.callPackage ./bioshock/package.nix {
+            inherit erosanixLib;
+          };
+          exec = "bioshock";
+          desktopName = "BioShock (Original)";
+          comment = "BioShock (original, not Remastered) (GOG)";
+          categories = [
+            "Game"
+            "ActionGame"
+          ];
+        };
         bioshock-2 = mkDesktopEntry {
           name = "bioshock-2";
           pkg = pkgs.callPackage ./bioshock-2/package.nix {
@@ -274,6 +287,10 @@
         beneath-a-steel-sky = {
           type = "app";
           program = "${self.packages.${system}.beneath-a-steel-sky}/bin/beneath-a-steel-sky";
+        };
+        bioshock = {
+          type = "app";
+          program = "${self.packages.${system}.bioshock}/bin/bioshock";
         };
         bioshock-2 = {
           type = "app";

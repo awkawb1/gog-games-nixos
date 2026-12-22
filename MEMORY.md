@@ -33,6 +33,12 @@ learned or resolved; prune entries once they're no longer relevant.
   (`setup_beneath_a_steel_sky_1.0_(20270).exe`, 87 MiB) and a Linux
   MojoSetup installer (`beneath_a_steel_sky_en_gog_2_20150.sh`, 100 MiB).
   `package.nix` passes `--platform windows` to avoid downloading both.
+- BioShock (original, 2007 - NOT Remastered): product id `2022341186`,
+  gamename `bioshock` - confirmed via `lgogdownloader --list=details`.
+  English v1.1 installer is
+  `setup_bioshock_1.1_(25450).exe` + `-1.bin`. The anchored
+  `--game "^bioshock$"` filter is deliberate so a similarly named
+  Remastered product cannot be selected.
 - BioShock 2 (original, 2010 - NOT Remastered): product id
   `1806891286`, gamename `bioshock_2` - confirmed via
   `lgogdownloader --list=details` + `innoextract --gog-game-id`:
@@ -449,6 +455,18 @@ work around.
   natively (`--fullscreen --aspect-ratio --path=... sky:sky`), no Wine.
   Verified through live gameplay on Wayland with saves persisting to
   `~/.local/share/scummvm/saves/SKY-VM.*`.
+- **BioShock (original, 2007) - live-tested (2026-12-22)**:
+  `gogGame = "bioshock"` (product id `2022341186`);
+  `lgogdownloader --list=details` confirmed the exact slug and English
+  v1.1 two-part installer. The package expects the GOG default install
+  path `GOG Games/BioShock` and starts
+  `Builds/Release/Bioshock.exe`; PCGamingWiki lists the save and config
+  directories as `Documents/Bioshock` and `%APPDATA%/Bioshock`. The game
+  booted with graphics and sound working; a dated `.bsb` save and
+  `AutoSave.bsb` appeared under
+  `~/.local/share/bioshock/saves/SaveGames`, config files appeared under
+  `~/.local/share/bioshock/config`, and resuming from the save worked.
+  Persistence across separate launcher runs has not yet been verified.
 - **BioShock 2 (original, 2010) - resolved**: `gogGame =
   "bioshock_2"` (product id `1806891286`), silent Inno Setup install
   (`/SP- /SUPPRESSMSGBOXES /VERYSILENT`) exits cleanly and installs

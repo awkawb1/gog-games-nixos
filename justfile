@@ -46,6 +46,11 @@ army-men:
 beneath-a-steel-sky:
     nix run .#beneath-a-steel-sky
 
+# BioShock (original, not Remastered)
+[group('games')]
+bioshock:
+    nix run .#bioshock
+
 # BioShock 2
 [group('games')]
 bioshock-2:

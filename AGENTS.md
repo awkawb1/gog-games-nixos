@@ -42,6 +42,7 @@ just morrowind            # nix run .#morrowind
 just rayman-origins       # nix run .#rayman-origins
 just army-men             # nix run .#army-men
 just beneath-a-steel-sky  # nix run .#beneath-a-steel-sky
+just bioshock              # nix run .#bioshock
 just bioshock-2           # nix run .#bioshock-2
 just call-of-cthulhu-dark-corners-of-the-earth  # nix run .#call-of-cthulhu-dark-corners-of-the-earth
 just carmageddon-tdr-2000  # nix run .#carmageddon-tdr-2000
@@ -89,7 +90,7 @@ GOG installer files (`.exe`/`.bin`) are never fetched during `nix
 build` - GOG downloads need an authenticated session, which doesn't fit
 the Nix build sandbox. Instead, each package defers to **first run**:
 
-- **Wine-based games** (`dao`, `rct3`, `anachronox`, `rayman-origins`, `army-men`, `bioshock-2`, `call-of-cthulhu-dark-corners-of-the-earth`, `carmageddon-tdr-2000`, `deus-ex`, `deus-ex-revision`)
+- **Wine-based games** (`dao`, `rct3`, `anachronox`, `rayman-origins`, `army-men`, `bioshock`, `bioshock-2`, `call-of-cthulhu-dark-corners-of-the-earth`, `carmageddon-tdr-2000`, `deus-ex`, `deus-ex-revision`)
   use erosanix's `erosanixLib.mkWindowsAppNoCC`. Its `winAppInstall`
   script runs once (outside the sandbox, with network access) to
   download via `lgogdownloader` and install under Wine; `winAppRun`
