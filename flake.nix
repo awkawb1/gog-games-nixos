@@ -203,6 +203,19 @@
             "AdventureGame"
           ];
         };
+        deus-ex = mkDesktopEntry {
+          name = "deus-ex";
+          pkg = pkgs.callPackage ./deus-ex/goty/package.nix {
+            inherit erosanixLib;
+          };
+          exec = "deus-ex";
+          desktopName = "Deus Ex";
+          comment = "Deus Ex: Game of the Year Edition (GOG)";
+          categories = [
+            "Game"
+            "RolePlaying"
+          ];
+        };
       };
 
       apps.${system} = {
@@ -253,6 +266,10 @@
         day-of-the-tentacle-remastered = {
           type = "app";
           program = "${self.packages.${system}.day-of-the-tentacle-remastered}/bin/day-of-the-tentacle-remastered";
+        };
+        deus-ex = {
+          type = "app";
+          program = "${self.packages.${system}.deus-ex}/bin/deus-ex";
         };
       };
 

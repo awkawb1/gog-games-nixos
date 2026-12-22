@@ -61,6 +61,11 @@ learned or resolved; prune entries once they're no longer relevant.
   installers. `package.nix` uses the native Linux MojoSetup installer
   (`--platform linux`, `gog_day_of_the_tentacle_remastered_2.1.0.2.sh`,
   2.15 GiB, single file, no DLC).
+- Deus Ex: Game of the Year Edition (2000): product id `1207658995`,
+  gamename `deus_ex` (single installer
+  `setup_deus_ex_goty_1.112fm(revision_1.6.3.0)_(51757).exe`, ~525 MiB).
+  Confirmed via `lgogdownloader --list=details`,
+  `innoextract --gog-game-id`, and live install.
 
 ## Known bugs fixed
 
@@ -491,6 +496,26 @@ work around.
   (COSMIC via XWayland): graphics, audio, input, native
   `~/.local/share/doublefine/dott/{settings.rc,savedata/global.gsv}`
   writes, and clean exit (`rc=0`).
+- **Deus Ex: Game of the Year Edition (2000) - verified (2026-12-21)**:
+  `gogGame = "deus_ex"` (product id `1207658995`, `--include
+  basegame_installers`), silent Inno Setup install
+  (`/SP- /SUPPRESSMSGBOXES /VERYSILENT`, `rc=0`, also runs bundled
+  DirectX + MSVC2012/2015 redists) into `GOG Games/Deus Ex GOTY`,
+  launching `System/DeusEx.exe`. Two first-run display quirks fixed:
+  (1) GOG's `DeusEx.ini` ships `GlideDrv.GlideRenderDevice` (nGlide
+  2.10) but omits `FirstRun=1100`, so the 2000 video wizard overwrote
+  it with stock `D3DDrv.D3DRenderDevice`, which rejects `1920x1080` and
+  falls back to `640x350`; (2) nGlide's default `Resolution=By app`
+  requests `1024x768`, which fails `NtUserChangeDisplaySettings` (`-2`)
+  on single-mode Wayland panels and renders stuck in the top-left
+  corner of the `1920x1080` DXVK swapchain. Fixed by pre-seeding
+  `[FirstRun] FirstRun=1100` + `1024x768x32` in `winAppInstall` and
+  setting `NGLIDE_RESOLUTION=1` (By desktop), `NGLIDE_ASPECT=1` (4:3
+  aspect correction), `NGLIDE_REFRESH=1`, and `NGLIDE_SPLASH=0` in
+  `winAppRun` (overridable via env). Verified fullscreen on Wayland
+  through DXVK (`1920x1080` swapchain), `DeusEx.ini`/`User.ini`
+  persisted to `~/.local/share/deus-ex/config/`, clean exit. Gameplay
+  past menus and `Save/` persistence not yet exercised.
 
 ## Design decisions worth remembering
 

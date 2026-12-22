@@ -66,6 +66,11 @@ carmageddon-tdr-2000:
 day-of-the-tentacle-remastered:
     nix run .#day-of-the-tentacle-remastered
 
+# Deus Ex: Game of the Year Edition
+[group('games')]
+deus-ex:
+    nix run .#deus-ex
+
 # Run any game, logged to <game>.log (gitignored) - pass WINEDEBUG to trace wine
 [group('games')]
 debug game winedebug="":
