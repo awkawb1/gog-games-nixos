@@ -52,6 +52,7 @@ just deus-ex-revision      # nix run .#deus-ex-revision
 just dex                   # nix run .#dex
 just distraint             # nix run .#distraint
 just dragonsphere          # nix run .#dragonsphere
+just dungeons-2            # nix run .#dungeons-2
 just debug <game> [winedebug]  # same game, logged to <game>.log, WINEDEBUG unset unless passed
 just cleanup [-n]          # tear down orphaned wine/unionfs state; -n for dry-run
 just clean-layers [-n]     # remove unused ~/.cache/mkWindowsApp layers; -n for dry-run
@@ -122,12 +123,13 @@ the Nix build sandbox. Instead, each package defers to **first run**:
   `useWine` since GOG's installer only wraps plain DOS data files with
   no Windows registry/script logic.)
 - **Native GOG Linux games** (`day-of-the-tentacle-remastered`, `dex`,
-  `dragonsphere`) also skip Wine: a `writeShellScriptBin` wrapper
+  `dragonsphere`, `dungeons-2`) also skip Wine: a `writeShellScriptBin` wrapper
   downloads GOG's Linux `.sh` installer (`--platform linux`) on first
   run and unpacks `data/noarch` with `bsdtar` into `~/.cache/<game>-data`.
   `Dott` and `Dex.x86` launch as native binaries inside a `buildFHSEnv`;
   Dragonsphere launches nixpkgs' DOSBox 0.74-3 with GOG's DOSBox configs.
-  Its cached game data remains unpatched across Nix store GC.
+  Dungeons 2 uses GOG's Linux `start.sh` launcher inside a multi-arch
+  FHS environment. Cached game data remains unpatched across Nix store GC.
 
 A game's own settings-editing script (e.g. `set-dao-settings.py`)
 lives next to its `package.nix`, not in `scripts/` (repo-wide tooling

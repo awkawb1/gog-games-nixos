@@ -96,6 +96,11 @@ distraint:
 dragonsphere:
     nix run .#dragonsphere
 
+# Dungeons 2
+[group('games')]
+dungeons-2:
+    nix run .#dungeons-2
+
 # Run any game, logged to <game>.log (gitignored) - pass WINEDEBUG to trace wine
 [group('games')]
 debug game winedebug="":

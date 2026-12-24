@@ -277,6 +277,17 @@
             "AdventureGame"
           ];
         };
+        dungeons-2 = mkDesktopEntry {
+          name = "dungeons-2";
+          pkg = pkgs.callPackage ./dungeons-2/package.nix { };
+          exec = "dungeons-2";
+          desktopName = "Dungeons 2";
+          comment = "Dungeons 2 (GOG)";
+          categories = [
+            "Game"
+            "StrategyGame"
+          ];
+        };
       };
 
       apps.${system} = {
@@ -351,6 +362,10 @@
         dragonsphere = {
           type = "app";
           program = "${self.packages.${system}.dragonsphere}/bin/dragonsphere";
+        };
+        dungeons-2 = {
+          type = "app";
+          program = "${self.packages.${system}.dungeons-2}/bin/dungeons-2";
         };
       };
 

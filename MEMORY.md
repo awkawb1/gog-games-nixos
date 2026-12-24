@@ -89,6 +89,12 @@ learned or resolved; prune entries once they're no longer relevant.
   confirmed via `lgogdownloader --list=details`. English Linux installer
   `gog_dragonsphere_2.0.0.3.sh` (82,837,504 bytes); Windows and macOS
   installers also exist, so the wrapper must pass `--platform linux`.
+- Dungeons 2 (2015): product id `1436885138`, gamename `dungeons_2` -
+  confirmed via `lgogdownloader --list=details`. English Linux installer
+  `gog_dungeons_2_2.0.0.1.sh` (2,621,440,000 bytes; GOG version
+  `1.6.1 (gog-1)`). Windows and macOS installers and three separate DLC
+  products also exist; the package uses `--platform linux` and packages
+  only the base game.
 
 ## Known bugs fixed
 
@@ -614,6 +620,19 @@ work around.
   and resuming from an in-game save works. `DRAG000.SAV`, `DRAG001.SAV`,
   and `SAVES.DIR` appeared under `~/.local/share/dragonsphere/saves`;
   `CONFIG.DRA` appeared under `~/.config/dragonsphere`.
+- **Dungeons 2 (2015) - native Linux package added and user-live-tested
+  (2026-12-24)**: `gogGame = "dungeons_2"` (product id `1436885138`);
+  `lgogdownloader --list=details` confirms the English Linux installer
+  `gog_dungeons_2_2.0.0.1.sh` (2,621,440,000 bytes). The package
+  extracts `data/noarch` and launches GOG's `start.sh` inside a
+  multi-arch FHS environment with 32-bit/64-bit SDL2 and graphics/audio
+  libraries. The game binary is expected to be `Dungeons2.x86_64` or
+  `Dungeons2.x86`; the wrapper finds either and links `savegames/` to
+  `~/.local/share/dungeons-2/savegames` per PCGamingWiki. The user reports
+  the game launches/plays well and saves resume across launches. That
+  mapped directory existed but was empty when inspected afterward, so the
+  reported save/resume behavior is recorded, but the exact save path and
+  mapping remain independently unconfirmed. The installer is about 2.6 GB.
 
 ## Design decisions worth remembering
 
