@@ -85,6 +85,10 @@ learned or resolved; prune entries once they're no longer relevant.
   gamename `distraint_deluxe_edition` - confirmed via
   `lgogdownloader --list=details`. English v1.1 single-file installer:
   `setup_distraint_deluxe_edition_1.1_(45329).exe` (145,752,064 bytes).
+- Dragonsphere (1994): product id `1207658927`, gamename `dragonsphere` -
+  confirmed via `lgogdownloader --list=details`. English Linux installer
+  `gog_dragonsphere_2.0.0.3.sh` (82,837,504 bytes); Windows and macOS
+  installers also exist, so the wrapper must pass `--platform linux`.
 
 ## Known bugs fixed
 
@@ -600,6 +604,16 @@ work around.
   the menu. Both `settings.ini` and `savedata.ini` appeared under
   `~/.local/share/distraint/data`, confirming the `%APPDATA%/distraint`
   mapping. Save persistence across launches is confirmed.
+- **Dragonsphere (1994) - live-tested through save/resume
+  (2026-12-24)**: `gogGame = "dragonsphere"` (product id `1207658927`);
+  `lgogdownloader --list=details` confirms the English Linux installer
+  `gog_dragonsphere_2.0.0.3.sh` (82,837,504 bytes). `bsdtar
+  --strip-components=2` extracts the selected game-data/config payload
+  cleanly. The package uses GOG's DOSBox configs with nixpkgs DOSBox
+  0.74-3 instead of GOG's bundled binary. Mouse input works in the menu,
+  and resuming from an in-game save works. `DRAG000.SAV`, `DRAG001.SAV`,
+  and `SAVES.DIR` appeared under `~/.local/share/dragonsphere/saves`;
+  `CONFIG.DRA` appeared under `~/.config/dragonsphere`.
 
 ## Design decisions worth remembering
 

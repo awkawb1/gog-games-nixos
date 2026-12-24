@@ -25,6 +25,7 @@ lives in its own subdirectory.
 | [Deus Ex: Revision](deus-ex/revision/README.md) | `deus-ex-revision` | `nix run .#deus-ex-revision` |
 | [Dex](dex/README.md) | `dex` | `nix run .#dex` |
 | [DISTRAINT: Deluxe Edition](distraint/README.md) | `distraint` | `nix run .#distraint` |
+| [Dragonsphere](dragonsphere/README.md) | `dragonsphere` | `nix run .#dragonsphere` |
 
 See each game's README for install details and env vars,
 [rollercoaster-tycoon/README.md](rollercoaster-tycoon/README.md) for
@@ -73,7 +74,7 @@ into a profile (`environment.systemPackages`, `home.packages`, `nix
 profile install`, ...); `nix run`/`nix build` alone won't register it
 anywhere, since the `Exec=` line is a bare command name that needs to
 already be on `$PATH`. The icon is the generic `applications-games`
-placeholder for all seventeen - the GOG installer (and whatever icon it
+placeholder for all eighteen - the GOG installer (and whatever icon it
 carries) isn't fetched until first run, not at `nix build` time, so
 there's no redistributable game-specific icon available to point at
 here.

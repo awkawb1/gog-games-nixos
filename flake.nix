@@ -266,6 +266,17 @@
             "AdventureGame"
           ];
         };
+        dragonsphere = mkDesktopEntry {
+          name = "dragonsphere";
+          pkg = pkgs.callPackage ./dragonsphere/package.nix { };
+          exec = "dragonsphere";
+          desktopName = "Dragonsphere";
+          comment = "Dragonsphere (GOG)";
+          categories = [
+            "Game"
+            "AdventureGame"
+          ];
+        };
       };
 
       apps.${system} = {
@@ -336,6 +347,10 @@
         distraint = {
           type = "app";
           program = "${self.packages.${system}.distraint}/bin/distraint";
+        };
+        dragonsphere = {
+          type = "app";
+          program = "${self.packages.${system}.dragonsphere}/bin/dragonsphere";
         };
       };
 

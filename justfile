@@ -91,6 +91,11 @@ dex:
 distraint:
     nix run .#distraint
 
+# Dragonsphere
+[group('games')]
+dragonsphere:
+    nix run .#dragonsphere
+
 # Run any game, logged to <game>.log (gitignored) - pass WINEDEBUG to trace wine
 [group('games')]
 debug game winedebug="":
