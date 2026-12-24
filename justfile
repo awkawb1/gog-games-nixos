@@ -86,6 +86,11 @@ deus-ex-revision:
 dex:
     nix run .#dex
 
+# DISTRAINT: Deluxe Edition
+[group('games')]
+distraint:
+    nix run .#distraint
+
 # Run any game, logged to <game>.log (gitignored) - pass WINEDEBUG to trace wine
 [group('games')]
 debug game winedebug="":

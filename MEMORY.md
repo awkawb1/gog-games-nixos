@@ -81,6 +81,10 @@ learned or resolved; prune entries once they're no longer relevant.
   `dex_en_6_0_0_0_build_5553_17130.sh`, ~2.02 GiB) installers, plus
   obsolete older Linux patches (`5.2.1.1`..`5.4.0.0`) that
   `--include basegame_installers` excludes.
+- DISTRAINT: Deluxe Edition (2015): product id `1180040534`,
+  gamename `distraint_deluxe_edition` - confirmed via
+  `lgogdownloader --list=details`. English v1.1 single-file installer:
+  `setup_distraint_deluxe_edition_1.1_(45329).exe` (145,752,064 bytes).
 
 ## Known bugs fixed
 
@@ -588,6 +592,14 @@ work around.
   XWayland) at `1920x1080`, writing native Unity state to
   `~/.config/unity3d/Dreadlocks Ltd/Dex/{prefs,Player.log}` with clean
   exit (`rc=0`).
+- **DISTRAINT: Deluxe Edition (2015) - live-tested through save
+  creation (2026-12-22)**: `gogGame = "distraint_deluxe_edition"`
+  (product id `1180040534`); `lgogdownloader --list=details` confirms
+  the English v1.1 single-file installer. The silent install and launch
+  of `deluxe/distraintdeluxe.exe` succeeded, and mouse input works in
+  the menu. Both `settings.ini` and `savedata.ini` appeared under
+  `~/.local/share/distraint/data`, confirming the `%APPDATA%/distraint`
+  mapping. Save persistence across launches is confirmed.
 
 ## Design decisions worth remembering
 

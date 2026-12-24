@@ -253,6 +253,19 @@
             "RolePlaying"
           ];
         };
+        distraint = mkDesktopEntry {
+          name = "distraint";
+          pkg = pkgs.callPackage ./distraint/package.nix {
+            inherit erosanixLib;
+          };
+          exec = "distraint";
+          desktopName = "DISTRAINT: Deluxe Edition";
+          comment = "DISTRAINT: Deluxe Edition (GOG)";
+          categories = [
+            "Game"
+            "AdventureGame"
+          ];
+        };
       };
 
       apps.${system} = {
@@ -319,6 +332,10 @@
         dex = {
           type = "app";
           program = "${self.packages.${system}.dex}/bin/dex";
+        };
+        distraint = {
+          type = "app";
+          program = "${self.packages.${system}.distraint}/bin/distraint";
         };
       };
 

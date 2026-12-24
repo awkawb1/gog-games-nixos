@@ -50,6 +50,7 @@ just day-of-the-tentacle-remastered  # nix run .#day-of-the-tentacle-remastered
 just deus-ex               # nix run .#deus-ex
 just deus-ex-revision      # nix run .#deus-ex-revision
 just dex                   # nix run .#dex
+just distraint             # nix run .#distraint
 just debug <game> [winedebug]  # same game, logged to <game>.log, WINEDEBUG unset unless passed
 just cleanup [-n]          # tear down orphaned wine/unionfs state; -n for dry-run
 just clean-layers [-n]     # remove unused ~/.cache/mkWindowsApp layers; -n for dry-run
@@ -90,7 +91,7 @@ GOG installer files (`.exe`/`.bin`) are never fetched during `nix
 build` - GOG downloads need an authenticated session, which doesn't fit
 the Nix build sandbox. Instead, each package defers to **first run**:
 
-- **Wine-based games** (`dao`, `rct3`, `anachronox`, `rayman-origins`, `army-men`, `bioshock`, `bioshock-2`, `call-of-cthulhu-dark-corners-of-the-earth`, `carmageddon-tdr-2000`, `deus-ex`, `deus-ex-revision`)
+- **Wine-based games** (`dao`, `rct3`, `anachronox`, `rayman-origins`, `army-men`, `bioshock`, `bioshock-2`, `call-of-cthulhu-dark-corners-of-the-earth`, `carmageddon-tdr-2000`, `deus-ex`, `deus-ex-revision`, `distraint`)
   use erosanix's `erosanixLib.mkWindowsAppNoCC`. Its `winAppInstall`
   script runs once (outside the sandbox, with network access) to
   download via `lgogdownloader` and install under Wine; `winAppRun`
