@@ -48,6 +48,8 @@
           ];
           meta = pkg.meta;
         };
+
+      eschalonBookIOpenAL = pkgs.pkgsi686Linux.callPackage ./eschalon-book-i/openal-compat.nix { };
     in
     {
       packages.${system} = {
@@ -288,6 +290,19 @@
             "StrategyGame"
           ];
         };
+        eschalon-book-i = mkDesktopEntry {
+          name = "eschalon-book-i";
+          pkg = pkgs.callPackage ./eschalon-book-i/package.nix {
+            inherit eschalonBookIOpenAL;
+          };
+          exec = "eschalon-book-i";
+          desktopName = "Eschalon: Book I";
+          comment = "Eschalon: Book I (GOG)";
+          categories = [
+            "Game"
+            "RolePlaying"
+          ];
+        };
         fallout = mkDesktopEntry {
           name = "fallout";
           pkg = pkgs.callPackage ./fallout/fallout-1/package.nix {
@@ -392,6 +407,10 @@
         dungeons-2 = {
           type = "app";
           program = "${self.packages.${system}.dungeons-2}/bin/dungeons-2";
+        };
+        eschalon-book-i = {
+          type = "app";
+          program = "${self.packages.${system}.eschalon-book-i}/bin/eschalon-book-i";
         };
         fallout = {
           type = "app";

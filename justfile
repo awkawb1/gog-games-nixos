@@ -101,6 +101,11 @@ dragonsphere:
 dungeons-2:
     nix run .#dungeons-2
 
+# Eschalon: Book I
+[group('games')]
+eschalon-book-i:
+    nix run .#eschalon-book-i
+
 # Fallout (GOG, via Fallout Community Edition)
 [group('games')]
 fallout:

@@ -27,6 +27,7 @@ lives in its own subdirectory.
 | [DISTRAINT: Deluxe Edition](distraint/README.md) | `distraint` | `nix run .#distraint` |
 | [Dragonsphere](dragonsphere/README.md) | `dragonsphere` | `nix run .#dragonsphere` |
 | [Dungeons 2](dungeons-2/README.md) | `dungeons-2` | `nix run .#dungeons-2` |
+| [Eschalon: Book I](eschalon-book-i/README.md) | `eschalon-book-i` | `nix run .#eschalon-book-i` |
 | [Fallout](fallout/fallout-1/README.md) | `fallout` | `nix run .#fallout` |
 | [Fallout 2](fallout/fallout-2/README.md) | `fallout-2` | `nix run .#fallout-2` |
 
@@ -77,7 +78,7 @@ into a profile (`environment.systemPackages`, `home.packages`, `nix
 profile install`, ...); `nix run`/`nix build` alone won't register it
 anywhere, since the `Exec=` line is a bare command name that needs to
 already be on `$PATH`. The icon is the generic `applications-games`
-placeholder for all twenty-one - the GOG installer (and whatever icon it
+placeholder for all twenty-two - the GOG installer (and whatever icon it
 carries) isn't fetched until first run, not at `nix build` time, so
 there's no redistributable game-specific icon available to point at
 here.

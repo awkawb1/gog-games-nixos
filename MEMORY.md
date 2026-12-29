@@ -95,6 +95,11 @@ learned or resolved; prune entries once they're no longer relevant.
   `1.6.1 (gog-1)`). Windows and macOS installers and three separate DLC
   products also exist; the package uses `--platform linux` and packages
   only the base game.
+- Eschalon: Book I (native Linux): GOG product id `1207659221`, gamename
+  `eschalon_book_i` - confirmed via `lgogdownloader --list=details`.
+  English installer `gog_eschalon_book_i_2.0.0.5.sh` (110,100,480 bytes;
+  game version 1.06). The 32-bit payload extracts from `data/noarch` and
+  uses GOG's `start.sh`/bundled `aoss` audio wrapper.
 - Fallout (1997): legacy standalone GOG product id `1440148836`, slug
   `fallout_game` (distinct from the newer `fallout` product id `1440166342`).
   `lgogdownloader --list=details` confirms the English 1.2 Windows installer
@@ -650,7 +655,41 @@ work around.
   mapped directory existed but was empty when inspected afterward, so the
   reported save/resume behavior is recorded, but the exact save path and
   mapping remain independently unconfirmed. The installer is about 2.6 GB.
-
+- **Eschalon: Book I (2007) - native Linux package added, launch
+  smoke-tested (2026-12-24); windowed keyboard workaround confirmed
+  (2026-12-26)**:
+  `gogGame = "eschalon_book_i"` (product id `1207659221`);
+  `lgogdownloader --list=details` confirms
+  `gog_eschalon_book_i_2.0.0.5.sh` (110,100,480 bytes). The installer was
+  downloaded to `/tmp/opencode` for inspection; `bsdtar --strip-components=2`
+  extracts `data/noarch` cleanly, with a 32-bit i386
+  `game/Eschalon Book I` binary, `start.sh`, and bundled `aoss`/ALSA shim
+  libraries. Its direct ELF dependencies include X11, Xxf86vm, GL, GLU,
+  FreeType, and libstdc++; it dynamically loads OpenAL. Stock nixpkgs
+  OpenAL Soft 1.24.3 segfaulted in `_ZN11SplineTableC2Ev` during
+  initialization. `eschalon-book-i/openal-compat.nix` rebuilds the current
+  32-bit library with `-mstackrealign -mincoming-stack-boundary=2` and
+  adds aliases for the old OpenAL sonames. With this compatibility
+  library, a clean extraction and `--help` pass, and the game process
+  remained alive for a 20-second launch smoke test. Graphics, audio,
+  gameplay, and save persistence are not yet verified. The user reports
+  that no keys work on the title screen or after selecting New Game or
+  Restore Game, and Alt+Tab is ignored while the game is open, on a
+  US/QWERTY layout. The native X11 client runs through XWayland in the
+  COSMIC/Wayland session; an `xev` test there receives key events, making
+  a general XWayland input failure unlikely. The binary imports
+  `XGrabKeyboard`. The user confirmed that changing screen mode to `2`
+  (windowed) restores keyboard input. The wrapper now seeds that config
+  only if `~/Eschalon Book 1 Saved Games/eschalon.cfg` is absent, preserving
+  existing user settings; this package-level change still needs a live
+  launch test. The save/config path is documented in `docs/help.txt` but
+  not independently verified at runtime.
+  Separate older Eschalon reports describe missing number-key input on
+  non-US layouts, which does not appear to match this symptom. Upstream
+  reports describe separate graphics-related crashes; see
+  https://www.gog.com/forum/eschalon_series/linux_crash_on_startup and
+  https://github.com/darktjm/stack-shim. The third-party shim is not
+  bundled because its license is unclear. Save persistence remains unknown.
 - **Fallout (1997) added with the native Fallout Community Edition engine
   (2026-12-28)**: nixpkgs provides `fallout-ce` 1.1.0. The package uses GOG
   id `1440148836` (`fallout_game`), extracts the Windows installer with
@@ -659,7 +698,6 @@ work around.
   save path and 1280x720 windowed `f1_res.ini`. Nix build passed; a
   30-second Xvfb run downloaded/extracted the GOG data and kept Fallout CE
   running. Gameplay, audio, and keyboard/mouse input remain unverified.
-
 - **Fallout 2 (1998) added with the native Fallout 2 Community Edition
   engine (2026-12-28)**: nixpkgs provides `fallout2-ce` 1.3.0 (patched with
   upstream case-sensitive save/load fix `e770e64a`). The package uses GOG
