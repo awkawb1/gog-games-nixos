@@ -106,6 +106,11 @@ dungeons-2:
 fallout:
     nix run .#fallout
 
+# Fallout 2 (GOG, via Fallout 2 Community Edition)
+[group('games')]
+fallout-2:
+    nix run .#fallout-2
+
 # Run any game, logged to <game>.log (gitignored) - pass WINEDEBUG to trace wine
 [group('games')]
 debug game winedebug="":

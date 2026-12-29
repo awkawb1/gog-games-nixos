@@ -102,6 +102,16 @@ learned or resolved; prune entries once they're no longer relevant.
   `setup_fallout_1.2_(27130)-1.bin` (718,274,560 bytes). `innoextract --gog`
   exposes uppercase `MASTER.DAT`, `CRITTER.DAT`, and `DATA/SOUND/MUSIC`;
   listing without `--gog` only shows the Inno `app/` entries.
+- Fallout 2 (1998): GOG product id `1440151285`, slug `fallout_2_game` -
+  confirmed via `lgogdownloader --list=details` and
+  `innoextract --gog-game-id`. English `1.02 GOG v1` Windows installer is
+  `setup_fallout_2_1.02_gog_v1_(77792).exe` (1,048,576 bytes) plus
+  `setup_fallout_2_1.02_gog_v1_(77792)-1.bin` (752,877,568 bytes), Inno Setup
+  5.6.2 (unicode). Extracts lowercase `master.dat`, `critter.dat`,
+  `patch000.dat`, `f2_res.dat`, `sfall.dat`, `data/`, and
+  `sound/music/*.acm` at the extraction root, with stock configs under
+  `__support/app/{fallout2.cfg,f2_res.ini,ddraw.ini}` and Windows
+  DirectX/.NET redistributables under `__redist/`.
 
 ## Known bugs fixed
 
@@ -649,6 +659,17 @@ work around.
   save path and 1280x720 windowed `f1_res.ini`. Nix build passed; a
   30-second Xvfb run downloaded/extracted the GOG data and kept Fallout CE
   running. Gameplay, audio, and keyboard/mouse input remain unverified.
+
+- **Fallout 2 (1998) added with the native Fallout 2 Community Edition
+  engine (2026-12-28)**: nixpkgs provides `fallout2-ce` 1.3.0 (patched with
+  upstream case-sensitive save/load fix `e770e64a`). The package uses GOG
+  id `1440151285` (`fallout_2_game`), extracts the Windows installer with
+  `innoextract --gog --exclude-temp` (removing `__redist/`) into
+  `~/.local/share/fallout2-ce`, and seeds `fallout2.cfg` (since GOG ships
+  its stock config under `__support/app/`) plus a 1280x720 windowed
+  `f2_res.ini` for Wayland when absent. Unlike `fallout-ce`, `fallout2-ce`
+  has no `save_path` key and stores saves under `data/SAVEGAME/` inside its
+  data directory. Nix build and live CE launch remain to be verified.
 
 ## Design decisions worth remembering
 

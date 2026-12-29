@@ -301,6 +301,19 @@
             "RolePlaying"
           ];
         };
+        fallout-2 = mkDesktopEntry {
+          name = "fallout-2";
+          pkg = pkgs.callPackage ./fallout/fallout-2/package.nix {
+            fallout2CE = pkgs.fallout2-ce;
+          };
+          exec = "fallout-2";
+          desktopName = "Fallout 2";
+          comment = "Fallout 2 (GOG, via Fallout 2 Community Edition)";
+          categories = [
+            "Game"
+            "RolePlaying"
+          ];
+        };
       };
 
       apps.${system} = {
@@ -383,6 +396,10 @@
         fallout = {
           type = "app";
           program = "${self.packages.${system}.fallout}/bin/fallout";
+        };
+        fallout-2 = {
+          type = "app";
+          program = "${self.packages.${system}.fallout-2}/bin/fallout-2";
         };
       };
 

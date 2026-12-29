@@ -54,6 +54,7 @@ just distraint             # nix run .#distraint
 just dragonsphere          # nix run .#dragonsphere
 just dungeons-2            # nix run .#dungeons-2
 just fallout               # nix run .#fallout
+just fallout-2             # nix run .#fallout-2
 just debug <game> [winedebug]  # same game, logged to <game>.log, WINEDEBUG unset unless passed
 just cleanup [-n]          # tear down orphaned wine/unionfs state; -n for dry-run
 just clean-layers [-n]     # remove unused ~/.cache/mkWindowsApp layers; -n for dry-run
@@ -80,7 +81,7 @@ One flake (`flake.nix`) at the repo root exposes every game as a
 `packages.${system}.<name>` / `apps.${system}.<name>` pair. Each game's
 install/run logic lives in its own `package.nix` under a subdirectory
 (`dragon-age-origins/`, or grouped under a series parent like
-`rollercoaster-tycoon/{rct2,rct3}/`), `callPackage`-style. `flake.nix` is
+`rollercoaster-tycoon/{rct2,rct3}/` or `fallout/{fallout-1,fallout-2}/`), `callPackage`-style. `flake.nix` is
 the only place that wires a game's package to its attribute name and
 `bin/` entry point - check it when adding or renaming a game. Each
 package is also wrapped there (`mkDesktopEntry`) with a `.desktop`
@@ -123,13 +124,15 @@ the Nix build sandbox. Instead, each package defers to **first run**:
   something `innoextract`-only can't fix. (`beneath-a-steel-sky` omits
   `useWine` since GOG's installer only wraps plain DOS data files with
   no Windows registry/script logic.)
-- **`fallout`** uses nixpkgs' binary-cached Fallout Community Edition engine
-  with assets from GOG's Windows installer. Its first-run wrapper downloads
-  the legacy `fallout_game` product and extracts the GOG archive payload with
-  `innoextract --gog` into Fallout CE's `~/.local/share/fallout-ce` data
-  directory. It seeds a case-correct `fallout.cfg` and a windowed
-  `f1_res.ini`, then launches nixpkgs' `fallout-ce` binary; the original
-  Windows executable is never run.
+- **`fallout` / `fallout-2`** use nixpkgs' Fallout Community Edition
+  engines (`fallout-ce` / `fallout2-ce`) with assets from GOG's Windows
+  installers. Their first-run wrappers download `fallout_game` /
+  `fallout_2_game` and extract the GOG archive payloads with
+  `innoextract --gog` into `~/.local/share/fallout-ce` /
+  `~/.local/share/fallout2-ce`. They seed first-run config files
+  (`fallout.cfg`+`f1_res.ini` / `fallout2.cfg`+`f2_res.ini`) and launch
+  nixpkgs' `fallout-ce` / `fallout2-ce` binaries; the original Windows
+  executables are never run.
 - **Native GOG Linux games** (`day-of-the-tentacle-remastered`, `dex`,
   `dragonsphere`, `dungeons-2`) also skip Wine: a `writeShellScriptBin` wrapper
   downloads GOG's Linux `.sh` installer (`--platform linux`) on first
