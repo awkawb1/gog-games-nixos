@@ -695,7 +695,8 @@ work around.
   id `1440148836` (`fallout_game`), extracts the Windows installer with
   `innoextract --gog` into the engine's XDG data directory, and seeds a
   case-correct `fallout.cfg` for the English GOG assets plus a persistent
-  save path and 1280x720 windowed `f1_res.ini`. Nix build passed; a
+  save path and a fullscreen `f1_res.ini` at the detected display resolution
+  (via `wayland-info` / `xrandr`, falling back to 1280x720). Nix build passed; a
   30-second Xvfb run downloaded/extracted the GOG data and kept Fallout CE
   running. Gameplay, audio, and keyboard/mouse input remain unverified.
 - **Fallout 2 (1998) added with the native Fallout 2 Community Edition
@@ -704,8 +705,9 @@ work around.
   id `1440151285` (`fallout_2_game`), extracts the Windows installer with
   `innoextract --gog --exclude-temp` (removing `__redist/`) into
   `~/.local/share/fallout2-ce`, and seeds `fallout2.cfg` (since GOG ships
-  its stock config under `__support/app/`) plus a 1280x720 windowed
-  `f2_res.ini` for Wayland when absent. Unlike `fallout-ce`, `fallout2-ce`
+  its stock config under `__support/app/`) plus a fullscreen `f2_res.ini` at
+  the detected display resolution (via `wayland-info` / `xrandr`, falling back
+  to 1280x720) when absent. Unlike `fallout-ce`, `fallout2-ce`
   has no `save_path` key and stores saves under `data/SAVEGAME/` inside its
   data directory. Nix build and live CE launch remain to be verified.
   Both CE engines support `SCALE_2X=1` in their resolution INI files for

@@ -12,5 +12,8 @@ uses Wine.
 
 Both use the standard `GOG_LOGIN_METHOD` login selection. See each game's
 README for its GOG product ID, installer files, and local-installer variable.
-The `set-fallout-settings` and `set-fallout-2-settings` commands display or
-edit each game's saved settings; see the individual READMEs for examples.
+On first launch, Fallout 1 and 2 seed `f1_res.ini` / `f2_res.ini` in fullscreen
+at the detected display resolution (falling back to 1280×720), preserving any
+existing settings. The `set-fallout-settings` and `set-fallout-2-settings`
+commands display or edit each game's saved settings; see the individual READMEs
+for examples.

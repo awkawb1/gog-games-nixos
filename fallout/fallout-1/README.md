@@ -56,7 +56,7 @@ just set-fallout-settings --view
 Set display values in `f1_res.ini` (the default edit target):
 
 ```sh
-just set-fallout-settings SCR_WIDTH=1920 SCR_HEIGHT=1080 WINDOWED=0
+just set-fallout-settings SCR_WIDTH=1280 SCR_HEIGHT=720 WINDOWED=1
 just set-fallout-settings MAIN.SCALE_2X=1
 ```
 
@@ -83,6 +83,9 @@ a section explicitly, use `SECTION.KEY=VALUE`.
 - A case-correct `fallout.cfg` is created only when one is absent. It points
   the engine at GOG's uppercase data files and keeps saves under the persistent
   data directory. Existing configs are preserved.
-- A first-run `f1_res.ini` uses 1280×720 windowed mode for Wayland. Edit
-  `~/.local/share/fallout-ce/f1_res.ini` to change resolution, fullscreen mode,
-  or `SCALE_2X`; existing display settings are preserved.
+- A first-run `f1_res.ini` defaults to fullscreen (`WINDOWED=0`) at the
+  detected display resolution (via `wayland-info` on Wayland or `xrandr` on
+  X11, falling back to 1280×720 if detection fails). Use
+  `just set-fallout-settings` or edit `~/.local/share/fallout-ce/f1_res.ini`
+  to switch to windowed mode (`WINDOWED=1`), change resolution, or enable
+  `SCALE_2X`; existing display settings are preserved.

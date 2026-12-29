@@ -59,7 +59,7 @@ just set-fallout-2-settings --view
 Set display values in `f2_res.ini` (the default edit target):
 
 ```sh
-just set-fallout-2-settings SCR_WIDTH=1920 SCR_HEIGHT=1080 WINDOWED=0
+just set-fallout-2-settings SCR_WIDTH=1280 SCR_HEIGHT=720 WINDOWED=1
 just set-fallout-2-settings MAIN.SCALE_2X=1
 ```
 
@@ -87,9 +87,12 @@ it is not already present in that section.
 - A first-run `fallout2.cfg` is created only when absent (GOG's installer
   places its stock config under `__support/app/fallout2.cfg` rather than
   the install root). Existing configs are preserved.
-- A first-run `f2_res.ini` uses 1280×720 windowed mode for Wayland. Edit
-  `~/.local/share/fallout2-ce/f2_res.ini` (e.g. `WINDOWED=0`,
-  `SCR_WIDTH`, `SCR_HEIGHT`, `SCALE_2X=1`) to change resolution, fullscreen
-  mode, or scaling; existing display settings are preserved.
+- A first-run `f2_res.ini` defaults to fullscreen (`WINDOWED=0`) at the
+  detected display resolution (via `wayland-info` on Wayland or `xrandr` on
+  X11, falling back to 1280×720 if detection fails). Use
+  `just set-fallout-2-settings` or edit `~/.local/share/fallout2-ce/f2_res.ini`
+  (e.g. `WINDOWED=1`, `SCR_WIDTH`, `SCR_HEIGHT`, `SCALE_2X=1`) to switch to
+  windowed mode, change resolution, or enable scaling; existing display
+  settings are preserved.
 - Saves are stored by Fallout 2 Community Edition under
   `~/.local/share/fallout2-ce/data/SAVEGAME/`.

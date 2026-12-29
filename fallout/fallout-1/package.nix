@@ -5,7 +5,10 @@
   xdg-utils,
   falloutCE,
   python3,
+  wayland-utils,
+  xrandr,
   symlinkJoin,
+  writeShellScript,
   writeShellScriptBin,
 }:
 let
@@ -19,6 +22,92 @@ let
     license = licenses.unfree;
     platforms = [ "x86_64-linux" ];
   };
+
+  detectDisplayResolution = writeShellScript "detect-display-resolution" ''
+    exec ${python3}/bin/python3 - <<'PYEOF'
+    import os
+    import re
+    import subprocess
+
+
+    def valid(w, h):
+        return w >= 640 and h >= 480
+
+
+    def detect():
+        if os.environ.get("WAYLAND_DISPLAY"):
+            try:
+                out = subprocess.check_output(
+                    ["${wayland-utils}/bin/wayland-info", "-i", "wl_output"],
+                    text=True,
+                    stderr=subprocess.DEVNULL,
+                    timeout=5,
+                )
+                transform = "normal"
+                mode_res = None
+                for line in out.splitlines():
+                    if line.startswith("interface:"):
+                        transform = "normal"
+                        mode_res = None
+                    elif m := re.search(r"output_transform:\s*([^,\s]+)", line):
+                        transform = m.group(1)
+                    elif m := re.search(
+                        r"width:\s*(\d+)\s*px,\s*height:\s*(\d+)\s*px", line
+                    ):
+                        mode_res = (int(m.group(1)), int(m.group(2)))
+                    elif mode_res and (m := re.search(r"flags:\s*(.*)", line)):
+                        if re.search(r"\bcurrent\b", m.group(1)):
+                            w, h = mode_res
+                            if transform in ("90", "270", "flipped-90", "flipped-270"):
+                                w, h = h, w
+                            if valid(w, h):
+                                return (w, h)
+                        mode_res = None
+            except Exception:
+                pass
+
+        if os.environ.get("DISPLAY"):
+            try:
+                out = subprocess.check_output(
+                    ["${xrandr}/bin/xrandr", "--current"],
+                    text=True,
+                    stderr=subprocess.DEVNULL,
+                    timeout=5,
+                )
+                fallback = None
+                screen_res = None
+                for line in out.splitlines():
+                    if m := re.match(
+                        r"^\S+\s+connected\s+(primary\s+)?(\d+)x(\d+)\+\d+\+\d+",
+                        line,
+                    ):
+                        res = (int(m.group(2)), int(m.group(3)))
+                        if valid(*res):
+                            if m.group(1):
+                                return res
+                            if fallback is None:
+                                fallback = res
+                    elif screen_res is None and (
+                        m := re.search(r"\bcurrent\s+(\d+)\s*x\s*(\d+)\b", line)
+                    ):
+                        res = (int(m.group(1)), int(m.group(2)))
+                        if valid(*res):
+                            screen_res = res
+                if fallback:
+                    return fallback
+                if screen_res:
+                    return screen_res
+            except Exception:
+                pass
+
+        return (1280, 720)
+
+
+    w, h = detect()
+    print(w, h)
+    PYEOF
+  '';
+
   launcher = writeShellScriptBin "fallout" ''
   set -e
 
@@ -167,16 +256,28 @@ FALLOUT_CONFIG
     fi
   fi
 
-  # Fallout CE supports modern resolutions through f1_res.ini. Start
-  # windowed on Wayland; preserve any display settings the user already has.
+  # Fallout CE supports modern resolutions through f1_res.ini. Default to
+  # fullscreen at the detected display resolution (falling back to 1280x720);
+  # preserve any display settings the user already has.
   if [ ! -e "$DATA_DIR/f1_res.ini" ] && [ ! -L "$DATA_DIR/f1_res.ini" ]; then
+    scrWidth=1280
+    scrHeight=720
+    if detectedRes=$(${detectDisplayResolution} 2>/dev/null) && read -r detW detH <<< "$detectedRes"; then
+      case "$detW:$detH" in
+        *[!0-9:]*) ;;
+        [0-9]*:[0-9]*)
+          scrWidth="$detW"
+          scrHeight="$detH"
+          ;;
+      esac
+    fi
     if ! (
       set -o noclobber
-      cat > "$DATA_DIR/f1_res.ini" <<'FALLOUT_RES'
+      cat > "$DATA_DIR/f1_res.ini" <<FALLOUT_RES
 [MAIN]
-SCR_WIDTH=1280
-SCR_HEIGHT=720
-WINDOWED=1
+SCR_WIDTH=$scrWidth
+SCR_HEIGHT=$scrHeight
+WINDOWED=0
 FALLOUT_RES
     ); then
       if [ ! -e "$DATA_DIR/f1_res.ini" ]; then
