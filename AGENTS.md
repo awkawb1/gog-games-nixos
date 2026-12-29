@@ -56,6 +56,7 @@ just dungeons-2            # nix run .#dungeons-2
 just eschalon-book-i       # nix run .#eschalon-book-i
 just fallout               # nix run .#fallout
 just fallout-2             # nix run .#fallout-2
+just fallout-3             # nix run .#fallout-3
 just debug <game> [winedebug]  # same game, logged to <game>.log, WINEDEBUG unset unless passed
 just cleanup [-n]          # tear down orphaned wine/unionfs state; -n for dry-run
 just clean-layers [-n]     # remove unused ~/.cache/mkWindowsApp layers; -n for dry-run
@@ -82,7 +83,8 @@ One flake (`flake.nix`) at the repo root exposes every game as a
 `packages.${system}.<name>` / `apps.${system}.<name>` pair. Each game's
 install/run logic lives in its own `package.nix` under a subdirectory
 (`dragon-age-origins/`, or grouped under a series parent like
-`rollercoaster-tycoon/{rct2,rct3}/` or `fallout/{fallout-1,fallout-2}/`), `callPackage`-style. `flake.nix` is
+`rollercoaster-tycoon/{rct2,rct3}/` or
+`fallout/{fallout-1,fallout-2,fallout-3}/`), `callPackage`-style. `flake.nix` is
 the only place that wires a game's package to its attribute name and
 `bin/` entry point - check it when adding or renaming a game. Each
 package is also wrapped there (`mkDesktopEntry`) with a `.desktop`
@@ -96,7 +98,7 @@ GOG installer files (`.exe`/`.bin`) are never fetched during `nix
 build` - GOG downloads need an authenticated session, which doesn't fit
 the Nix build sandbox. Instead, each package defers to **first run**:
 
-- **Wine-based games** (`dao`, `rct3`, `anachronox`, `rayman-origins`, `army-men`, `bioshock`, `bioshock-2`, `call-of-cthulhu-dark-corners-of-the-earth`, `carmageddon-tdr-2000`, `deus-ex`, `deus-ex-revision`, `distraint`)
+- **Wine-based games** (`dao`, `rct3`, `anachronox`, `rayman-origins`, `army-men`, `bioshock`, `bioshock-2`, `call-of-cthulhu-dark-corners-of-the-earth`, `carmageddon-tdr-2000`, `deus-ex`, `deus-ex-revision`, `distraint`, `fallout-3`)
   use erosanix's `erosanixLib.mkWindowsAppNoCC`. Its `winAppInstall`
   script runs once (outside the sandbox, with network access) to
   download via `lgogdownloader` and install under Wine; `winAppRun`

@@ -30,6 +30,7 @@ lives in its own subdirectory.
 | [Eschalon: Book I](eschalon-book-i/README.md) | `eschalon-book-i` | `nix run .#eschalon-book-i` |
 | [Fallout](fallout/fallout-1/README.md) | `fallout` | `nix run .#fallout` |
 | [Fallout 2](fallout/fallout-2/README.md) | `fallout-2` | `nix run .#fallout-2` |
+| [Fallout 3: Game of the Year Edition](fallout/fallout-3/README.md) | `fallout-3` | `nix run .#fallout-3` |
 
 See each game's README for install details and env vars,
 [rollercoaster-tycoon/README.md](rollercoaster-tycoon/README.md) for
@@ -78,7 +79,7 @@ into a profile (`environment.systemPackages`, `home.packages`, `nix
 profile install`, ...); `nix run`/`nix build` alone won't register it
 anywhere, since the `Exec=` line is a bare command name that needs to
 already be on `$PATH`. The icon is the generic `applications-games`
-placeholder for all twenty-two - the GOG installer (and whatever icon it
+placeholder for all twenty-three - the GOG installer (and whatever icon it
 carries) isn't fetched until first run, not at `nix build` time, so
 there's no redistributable game-specific icon available to point at
 here.

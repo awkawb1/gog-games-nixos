@@ -116,6 +116,11 @@ fallout:
 fallout-2:
     nix run .#fallout-2
 
+# Fallout 3: Game of the Year Edition (GOG, via Wine)
+[group('games')]
+fallout-3:
+    nix run .#fallout-3
+
 # Run any game, logged to <game>.log (gitignored) - pass WINEDEBUG to trace wine
 [group('games')]
 debug game winedebug="":

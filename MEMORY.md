@@ -117,6 +117,12 @@ learned or resolved; prune entries once they're no longer relevant.
   `sound/music/*.acm` at the extraction root, with stock configs under
   `__support/app/{fallout2.cfg,f2_res.ini,ddraw.ini}` and Windows
   DirectX/.NET redistributables under `__redist/`.
+- Fallout 3: Game of the Year Edition: GOG product id `1454315831`, slug
+  `fallout_3_game_of_the_year_edition_game` (confirmed via GOG's product API).
+  GOGDB currently marks it as not in the store, while the API still reports
+  it installable for entitled accounts. English 1.7.0.3 installer is
+  `setup_fallout_3_1.7.0.3_(12034).exe` (1,048,576 bytes) plus
+  `-1.bin` (4,293,918,720 bytes) and `-2.bin` (3,282,042,880 bytes).
 
 ## Known bugs fixed
 
@@ -715,6 +721,12 @@ work around.
   scale the intro MVE movies; upstream confirms `MOVIE_SIZE` is not
   implemented in either engine:
   https://github.com/alexbatalov/fallout1-ce/issues/15
+
+- **Fallout 3: GOTY (GOG) package added**: wraps the Windows installer with
+  `mkWindowsAppNoCC`, launches `FalloutLauncher.exe`, and persists
+  `Documents/My Games/Fallout3` under
+  `~/.local/share/fallout-3/user-data`. Nix build passed; installer access
+  and live launch remain unverified.
 
 ## Design decisions worth remembering
 

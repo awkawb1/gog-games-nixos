@@ -329,6 +329,19 @@
             "RolePlaying"
           ];
         };
+        fallout-3 = mkDesktopEntry {
+          name = "fallout-3";
+          pkg = pkgs.callPackage ./fallout/fallout-3/package.nix {
+            inherit erosanixLib;
+          };
+          exec = "fallout-3";
+          desktopName = "Fallout 3: Game of the Year Edition";
+          comment = "Fallout 3: Game of the Year Edition (GOG)";
+          categories = [
+            "Game"
+            "RolePlaying"
+          ];
+        };
       };
 
       apps.${system} = {
@@ -419,6 +432,10 @@
         fallout-2 = {
           type = "app";
           program = "${self.packages.${system}.fallout-2}/bin/fallout-2";
+        };
+        fallout-3 = {
+          type = "app";
+          program = "${self.packages.${system}.fallout-3}/bin/fallout-3";
         };
       };
 
