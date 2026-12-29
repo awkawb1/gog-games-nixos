@@ -53,6 +53,7 @@ just dex                   # nix run .#dex
 just distraint             # nix run .#distraint
 just dragonsphere          # nix run .#dragonsphere
 just dungeons-2            # nix run .#dungeons-2
+just fallout               # nix run .#fallout
 just debug <game> [winedebug]  # same game, logged to <game>.log, WINEDEBUG unset unless passed
 just cleanup [-n]          # tear down orphaned wine/unionfs state; -n for dry-run
 just clean-layers [-n]     # remove unused ~/.cache/mkWindowsApp layers; -n for dry-run
@@ -122,6 +123,13 @@ the Nix build sandbox. Instead, each package defers to **first run**:
   something `innoextract`-only can't fix. (`beneath-a-steel-sky` omits
   `useWine` since GOG's installer only wraps plain DOS data files with
   no Windows registry/script logic.)
+- **`fallout`** uses nixpkgs' binary-cached Fallout Community Edition engine
+  with assets from GOG's Windows installer. Its first-run wrapper downloads
+  the legacy `fallout_game` product and extracts the GOG archive payload with
+  `innoextract --gog` into Fallout CE's `~/.local/share/fallout-ce` data
+  directory. It seeds a case-correct `fallout.cfg` and a windowed
+  `f1_res.ini`, then launches nixpkgs' `fallout-ce` binary; the original
+  Windows executable is never run.
 - **Native GOG Linux games** (`day-of-the-tentacle-remastered`, `dex`,
   `dragonsphere`, `dungeons-2`) also skip Wine: a `writeShellScriptBin` wrapper
   downloads GOG's Linux `.sh` installer (`--platform linux`) on first

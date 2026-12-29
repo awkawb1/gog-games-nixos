@@ -101,6 +101,11 @@ dragonsphere:
 dungeons-2:
     nix run .#dungeons-2
 
+# Fallout (GOG, via Fallout Community Edition)
+[group('games')]
+fallout:
+    nix run .#fallout
+
 # Run any game, logged to <game>.log (gitignored) - pass WINEDEBUG to trace wine
 [group('games')]
 debug game winedebug="":

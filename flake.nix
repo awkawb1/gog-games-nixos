@@ -288,6 +288,19 @@
             "StrategyGame"
           ];
         };
+        fallout = mkDesktopEntry {
+          name = "fallout";
+          pkg = pkgs.callPackage ./fallout/fallout-1/package.nix {
+            falloutCE = pkgs.fallout-ce;
+          };
+          exec = "fallout";
+          desktopName = "Fallout";
+          comment = "Fallout (GOG, via Fallout Community Edition)";
+          categories = [
+            "Game"
+            "RolePlaying"
+          ];
+        };
       };
 
       apps.${system} = {
@@ -366,6 +379,10 @@
         dungeons-2 = {
           type = "app";
           program = "${self.packages.${system}.dungeons-2}/bin/dungeons-2";
+        };
+        fallout = {
+          type = "app";
+          program = "${self.packages.${system}.fallout}/bin/fallout";
         };
       };
 

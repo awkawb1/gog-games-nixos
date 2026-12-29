@@ -95,6 +95,13 @@ learned or resolved; prune entries once they're no longer relevant.
   `1.6.1 (gog-1)`). Windows and macOS installers and three separate DLC
   products also exist; the package uses `--platform linux` and packages
   only the base game.
+- Fallout (1997): legacy standalone GOG product id `1440148836`, slug
+  `fallout_game` (distinct from the newer `fallout` product id `1440166342`).
+  `lgogdownloader --list=details` confirms the English 1.2 Windows installer
+  `setup_fallout_1.2_(27130).exe` (1,048,576 bytes) plus
+  `setup_fallout_1.2_(27130)-1.bin` (718,274,560 bytes). `innoextract --gog`
+  exposes uppercase `MASTER.DAT`, `CRITTER.DAT`, and `DATA/SOUND/MUSIC`;
+  listing without `--gog` only shows the Inno `app/` entries.
 
 ## Known bugs fixed
 
@@ -633,6 +640,15 @@ work around.
   mapped directory existed but was empty when inspected afterward, so the
   reported save/resume behavior is recorded, but the exact save path and
   mapping remain independently unconfirmed. The installer is about 2.6 GB.
+
+- **Fallout (1997) added with the native Fallout Community Edition engine
+  (2026-12-28)**: nixpkgs provides `fallout-ce` 1.1.0. The package uses GOG
+  id `1440148836` (`fallout_game`), extracts the Windows installer with
+  `innoextract --gog` into the engine's XDG data directory, and seeds a
+  case-correct `fallout.cfg` for the English GOG assets plus a persistent
+  save path and 1280x720 windowed `f1_res.ini`. Nix build passed; a
+  30-second Xvfb run downloaded/extracted the GOG data and kept Fallout CE
+  running. Gameplay, audio, and keyboard/mouse input remain unverified.
 
 ## Design decisions worth remembering
 
