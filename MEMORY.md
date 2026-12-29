@@ -670,6 +670,11 @@ work around.
   `f2_res.ini` for Wayland when absent. Unlike `fallout-ce`, `fallout2-ce`
   has no `save_path` key and stores saves under `data/SAVEGAME/` inside its
   data directory. Nix build and live CE launch remain to be verified.
+  Both CE engines support `SCALE_2X=1` in their resolution INI files for
+  2x gameplay scaling (minimum output resolution 1280x960). It does not
+  scale the intro MVE movies; upstream confirms `MOVIE_SIZE` is not
+  implemented in either engine:
+  https://github.com/alexbatalov/fallout1-ce/issues/15
 
 ## Design decisions worth remembering
 

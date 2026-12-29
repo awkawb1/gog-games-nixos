@@ -47,6 +47,34 @@ FALLOUT_2_INSTALLER_DIR=/path/to/fallout-2-installers nix run .#fallout-2
 Copy the repo root's `.env.example` to `.env` if you want to use these
 variables with `just`; `just` requires a `.env` file.
 
+## View and edit settings
+
+After the first launch, view both Fallout 2 CE config files with `--view`
+(`--help` is shown if you run the command without arguments):
+
+```sh
+just set-fallout-2-settings --view
+```
+
+Set display values in `f2_res.ini` (the default edit target):
+
+```sh
+just set-fallout-2-settings SCR_WIDTH=1920 SCR_HEIGHT=1080 WINDOWED=0
+just set-fallout-2-settings MAIN.SCALE_2X=1
+```
+
+`SCR_WIDTH` and `SCR_HEIGHT` are pixel dimensions; `WINDOWED=1` enables
+windowed mode and `WINDOWED=0` enables fullscreen. See the
+[Fallout 2 CE configuration guide](https://github.com/alexbatalov/fallout2-ce#configuration).
+`SCALE_2X=1` doubles gameplay graphics; use at least 1280×960 output resolution.
+It does not upscale intro movies; CE's movie scaling options are not implemented
+([upstream issue](https://github.com/alexbatalov/fallout1-ce/issues/15)).
+
+Use `--file fallout2.cfg` to view or edit the game config instead. Settings
+are updated in place, with the previous file saved as a `.bak` beside it. To
+target a section explicitly, use `SECTION.KEY=VALUE`; this also adds a key if
+it is not already present in that section.
+
 ## Notes
 
 - Requires owning Fallout 2 on GOG (product ID `1440151285`).
@@ -61,7 +89,7 @@ variables with `just`; `just` requires a `.env` file.
   the install root). Existing configs are preserved.
 - A first-run `f2_res.ini` uses 1280×720 windowed mode for Wayland. Edit
   `~/.local/share/fallout2-ce/f2_res.ini` (e.g. `WINDOWED=0`,
-  `SCR_WIDTH`, `SCR_HEIGHT`, `SCALE_2X=1`) to change resolution or
-  fullscreen mode; existing display settings are preserved.
+  `SCR_WIDTH`, `SCR_HEIGHT`, `SCALE_2X=1`) to change resolution, fullscreen
+  mode, or scaling; existing display settings are preserved.
 - Saves are stored by Fallout 2 Community Edition under
   `~/.local/share/fallout2-ce/data/SAVEGAME/`.

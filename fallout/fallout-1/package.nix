@@ -4,6 +4,8 @@
   innoextract,
   xdg-utils,
   falloutCE,
+  python3,
+  symlinkJoin,
   writeShellScriptBin,
 }:
 let
@@ -17,8 +19,7 @@ let
     license = licenses.unfree;
     platforms = [ "x86_64-linux" ];
   };
-in
-writeShellScriptBin "fallout" ''
+  launcher = writeShellScriptBin "fallout" ''
   set -e
 
   # Match Fallout CE's launcher, which looks for game assets here.
@@ -195,7 +196,17 @@ FALLOUT_RES
   fi
 
   exec ${falloutCE}/bin/fallout-ce "$@"
-''
-// {
+'';
+
+  settings = writeShellScriptBin "set-fallout-settings" ''
+    exec ${python3}/bin/python3 ${../set-fallout-settings.py} --game fallout "$@"
+  '';
+in
+symlinkJoin {
+  name = "fallout";
+  paths = [
+    launcher
+    settings
+  ];
   inherit meta;
 }

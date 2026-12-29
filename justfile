@@ -140,3 +140,13 @@ set-anachronox-settings *args:
 [group('maintenance')]
 set-call-of-cthulhu-dark-corners-of-the-earth-settings *args:
     nix shell .#call-of-cthulhu-dark-corners-of-the-earth -c set-call-of-cthulhu-dark-corners-of-the-earth-settings {{ args }}
+
+# View/update Fallout Community Edition settings (--view displays both config files)
+[group('maintenance')]
+set-fallout-settings *args:
+    nix shell .#fallout -c set-fallout-settings {{ args }}
+
+# View/update Fallout 2 Community Edition settings (--view displays both config files)
+[group('maintenance')]
+set-fallout-2-settings *args:
+    nix shell .#fallout-2 -c set-fallout-2-settings {{ args }}

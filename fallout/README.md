@@ -12,3 +12,5 @@ uses Wine.
 
 Both use the standard `GOG_LOGIN_METHOD` login selection. See each game's
 README for its GOG product ID, installer files, and local-installer variable.
+The `set-fallout-settings` and `set-fallout-2-settings` commands display or
+edit each game's saved settings; see the individual READMEs for examples.

@@ -4,6 +4,8 @@
   innoextract,
   xdg-utils,
   fallout2CE,
+  python3,
+  symlinkJoin,
   writeShellScriptBin,
 }:
 let
@@ -18,8 +20,7 @@ let
     license = licenses.unfree;
     platforms = [ "x86_64-linux" ];
   };
-in
-writeShellScriptBin "fallout-2" ''
+  launcher = writeShellScriptBin "fallout-2" ''
   set -e
 
   # Match nixpkgs fallout2-ce's launcher, which looks for game assets here.
@@ -186,7 +187,17 @@ FALLOUT2_RES
   fi
 
   exec ${fallout2CE}/bin/fallout2-ce "$@"
-''
-// {
+'';
+
+  settings = writeShellScriptBin "set-fallout-2-settings" ''
+    exec ${python3}/bin/python3 ${../set-fallout-settings.py} --game fallout-2 "$@"
+  '';
+in
+symlinkJoin {
+  name = "fallout-2";
+  paths = [
+    launcher
+    settings
+  ];
   inherit meta;
 }

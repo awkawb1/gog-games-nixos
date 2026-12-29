@@ -111,9 +111,10 @@ The packages behave exactly the same as running them from this repo
 directly - GOG installer files still aren't fetched until first run
 (see "Games" above), and the same env vars
 (`GOG_LOGIN_METHOD`/`<GAME>_INSTALLER_DIR`) still apply. The `justfile`
-recipes (`debug`, `cleanup`, `set-dao-settings`, ...) are this repo's
-own convenience wrappers, not flake outputs - they aren't available to
-a consuming flake, only the packages/apps themselves are.
+recipes (`debug`, `cleanup`, `set-dao-settings`, `set-fallout-settings`,
+`set-fallout-2-settings`, ...) are this repo's own convenience wrappers,
+not flake outputs - they aren't available to a consuming flake, only the
+packages/apps themselves are.
 
 ## Adding a new game
 

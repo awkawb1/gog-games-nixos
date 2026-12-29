@@ -44,6 +44,34 @@ FALLOUT_INSTALLER_DIR=/path/to/fallout-installers nix run .#fallout
 Copy the repo root's `.env.example` to `.env` if you want to use these
 variables with `just`; `just` requires a `.env` file.
 
+## View and edit settings
+
+After the first launch, view both Fallout CE config files with `--view`
+(`--help` is shown if you run the command without arguments):
+
+```sh
+just set-fallout-settings --view
+```
+
+Set display values in `f1_res.ini` (the default edit target):
+
+```sh
+just set-fallout-settings SCR_WIDTH=1920 SCR_HEIGHT=1080 WINDOWED=0
+just set-fallout-settings MAIN.SCALE_2X=1
+```
+
+`SCR_WIDTH` and `SCR_HEIGHT` are pixel dimensions; `WINDOWED=1` enables
+windowed mode and `WINDOWED=0` enables fullscreen. These are the settings
+documented in the
+[Fallout CE configuration guide](https://github.com/alexbatalov/fallout1-ce#configuration).
+`SCALE_2X=1` doubles gameplay graphics; use at least 1280×960 output resolution.
+It does not upscale intro movies; CE's movie scaling options are not implemented
+([upstream issue](https://github.com/alexbatalov/fallout1-ce/issues/15)).
+
+Use `--file fallout.cfg` to view or edit the game config instead. Settings are
+updated in place, with the previous file saved as a `.bak` beside it. To target
+a section explicitly, use `SECTION.KEY=VALUE`.
+
 ## Notes
 
 - Requires owning the legacy Fallout product on GOG (product ID `1440148836`).
@@ -56,5 +84,5 @@ variables with `just`; `just` requires a `.env` file.
   the engine at GOG's uppercase data files and keeps saves under the persistent
   data directory. Existing configs are preserved.
 - A first-run `f1_res.ini` uses 1280×720 windowed mode for Wayland. Edit
-  `~/.local/share/fallout-ce/f1_res.ini` to change resolution or fullscreen
-  mode; existing display settings are preserved.
+  `~/.local/share/fallout-ce/f1_res.ini` to change resolution, fullscreen mode,
+  or `SCALE_2X`; existing display settings are preserved.
