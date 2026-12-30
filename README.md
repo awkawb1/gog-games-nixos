@@ -49,7 +49,7 @@ command, including bare `just`/`just cleanup`, errors out with
 [`just`](https://github.com/casey/just) on `$PATH`, or `nix develop`
 (it's included there).
 
-Wine-based games (`dao`, `rct3`, `anachronox`, `rayman-origins`, `army-men`, `bioshock`, `bioshock-2`, `call-of-cthulhu-dark-corners-of-the-earth`, `carmageddon-tdr-2000`, `deus-ex`, `deus-ex-revision`, `distraint`) use
+Wine-based games (`dao`, `rct3`, `anachronox`, `rayman-origins`, `army-men`, `bioshock`, `bioshock-2`, `call-of-cthulhu-dark-corners-of-the-earth`, `carmageddon-tdr-2000`, `deus-ex`, `deus-ex-revision`, `distraint`, `fallout-3`) use
 erosanix's `mkWindowsAppNoCC`, which caches installs outside the Nix
 store under `~/.cache/mkWindowsApp`. If a run gets killed or crashes
 mid-install, its wine processes and FUSE mount can be left running;
