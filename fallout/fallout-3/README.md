@@ -4,7 +4,7 @@ Runs GOG's Windows build through Wine. The launcher opens GOG's
 `FalloutLauncher.exe`, which creates the game settings and starts
 `Fallout3.exe`.
 
-**Status: Nix package build passed; live installation/launch have not been verified.**
+**Status: verified live (installation, gameplay, and save/config persistence).**
 GOG product ID `1454315831` (`fallout_3_game_of_the_year_edition_game`) is
 currently delisted from the public store. GOG's product API still marks it as
 installable, but you need an existing entitlement in your account to download
@@ -59,6 +59,9 @@ variables with `just`; `just` requires a `.env` file.
   bundles an unnecessary `.NET 3.5` / `dism` redistributable).
 - The package launches `FalloutLauncher.exe` so the game can create its INI
   files and expose its graphics settings.
+- `winAppRun` sets `WINEDLLOVERRIDES="...;winealsa.drv=d"` to avoid a Wine 11.0
+  `mmdevapi`/MIDI deadlock when Fallout 3 initializes DirectShow (`quartz`) for
+  menu music; game audio continues to run through `winepulse.drv`.
 - Saves and INI files persist under `~/.local/share/fallout-3/user-data`, and
   plugin/DLC load-order data (`plugins.txt`) persists under
   `~/.local/share/fallout-3/local-appdata`.

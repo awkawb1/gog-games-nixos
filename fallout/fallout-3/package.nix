@@ -165,6 +165,15 @@ erosanixLib.mkWindowsAppNoCC rec {
   # The launcher creates the game INI files and lets the user choose display
   # settings before starting Fallout3.exe.
   winAppRun = ''
+    # Work around the Wine 11.0 mmdevapi/MIDI deadlock on startup: when
+    # DirectShow (quartz/devenum) initializes audio for Fallout 3's menu
+    # music, mmdevapi loads winealsa.drv as the MIDI driver, finds 0 MIDI
+    # devices, and CloseDriver hangs in DRV_FREE waiting on the
+    # mmdevapi_midi_n thread (same Wine 11.0 bug as rct3). Disabling
+    # winealsa.drv avoids the deadlock while keeping winepulse.drv active
+    # for all game audio.
+    export WINEDLLOVERRIDES="''${WINEDLLOVERRIDES:+$WINEDLLOVERRIDES;}winealsa.drv=d"
+
     cd "$WINEPREFIX/drive_c/${installDir}"
     gamemoderun $WINE FalloutLauncher.exe "$ARGS"
   '';
