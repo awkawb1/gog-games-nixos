@@ -722,11 +722,27 @@ work around.
   implemented in either engine:
   https://github.com/alexbatalov/fallout1-ce/issues/15
 
-- **Fallout 3: GOTY (GOG) package added**: wraps the Windows installer with
-  `mkWindowsAppNoCC`, launches `FalloutLauncher.exe`, and persists
-  `Documents/My Games/Fallout3` under
-  `~/.local/share/fallout-3/user-data`. Nix build passed; installer access
-  and live launch remain unverified.
+- **Fallout 3: GOTY (GOG) - verified (2026-12-30)**: running
+  `setup_fallout_3_1.7.0.3_(12034).exe` under Wine with `/SP- /SUPPRESSMSGBOXES
+  /VERYSILENT` exited non-zero during wizard startup (Inno Setup 5.5.7 with
+  `tmp/botva2.dll` custom wizard, same family as `rayman-origins`, plus a
+  bundled 231 MiB `tmp/dotNetFx35setup.exe` / `dism` redistributable not
+  needed by GOG's patched `xlive.dll` build). Switched `winAppInstall` to
+  `innoextract --gog` + non-fatal bundled `MSVC2005/vcredist_x86.exe` and
+  `directx_Jun2010_redist.exe`, writing `Installed Path` from
+  `goggame-1454315831.script` to both WOW6432Node and 64-bit `HKLM\SOFTWARE\
+  Bethesda Softworks\Fallout3`, and persisting both
+  `Documents/My Games/Fallout3` (`~/.local/share/fallout-3/user-data`) and
+  `AppData/Local/Fallout3` (`~/.local/share/fallout-3/local-appdata`).
+  The first launch after extraction hung on a black window right after DXVK
+  1920x1080 swapchain creation with `wine_qz_graph_w` / `wine_mmdevapi_n` /
+  `mmdevapi_midi_n` threads stuck — the exact same Wine 11.0 `mmdevapi` /
+  `winealsa.drv` MIDI notification-thread deadlock seen in `rct3` and `dao`.
+  Fixed by adding `WINEDLLOVERRIDES="...;winealsa.drv=d"` in `winAppRun`.
+  Verified live through ~20 min of gameplay and a follow-up launch: saves
+  (`Saves/*.fos`), `FALLOUT.INI`/`FalloutPrefs.ini`/`RendererInfo.txt`, and
+  `DLCList.txt`/`plugins.txt` all persist cleanly under
+  `~/.local/share/fallout-3/`.
 
 ## Design decisions worth remembering
 
