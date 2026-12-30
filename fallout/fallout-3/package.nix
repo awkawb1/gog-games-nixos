@@ -3,10 +3,10 @@
   erosanixLib,
   wineWow64Packages,
   lgogdownloader,
+  innoextract,
   xdg-utils,
   gamemode,
   enableVulkan ? true,
-  cliInstall ? true,
 }:
 let
   # GOG's product slug for Fallout 3: Game of the Year Edition (id
@@ -31,16 +31,28 @@ erosanixLib.mkWindowsAppNoCC rec {
 
   # Runs on first launch outside the Nix build sandbox. The English GOG
   # installer consists of one setup executable and two .bin parts.
+  #
+  # The installer is unpacked with innoextract rather than run under Wine:
+  # this GOG Inno Setup 5.5.7 (botva2) wizard aborts in silent mode
+  # (/VERYSILENT) before installing anything (same failure class as
+  # rayman-origins), and also bundles a 231 MiB .NET 3.5 / dism setup that
+  # Fallout 3's patched xlive.dll build does not need. We reproduce the
+  # relevant [Run] and goggame-1454315831.script effects manually below:
+  # run the bundled MSVC 2005 and DirectX Jun2010 redistributables
+  # (non-fatally) and write the Bethesda "Installed Path" registry key
+  # FalloutLauncher.exe checks to enable Play.
   winAppInstall = ''
-    set -e
-
     GAME_DIR="$WINEPREFIX/drive_c/${installDir}"
     GAME_EXE="$GAME_DIR/Fallout3.exe"
     LAUNCHER_EXE="$GAME_DIR/FalloutLauncher.exe"
     DL_DIR=""
+    EXTRACT_DIR=""
 
     cleanup () {
       [ -n "$DL_DIR" ] && rm -rf "$DL_DIR"
+      [ -n "$EXTRACT_DIR" ] && rm -rf "$EXTRACT_DIR"
+      DL_DIR=""
+      EXTRACT_DIR=""
       return 0
     }
     trap cleanup EXIT
@@ -97,21 +109,57 @@ erosanixLib.mkWindowsAppNoCC rec {
         fi
       fi
 
-      if ! ${
-        if cliInstall then
-          ''$WINE "$installer" /SP- /SUPPRESSMSGBOXES /VERYSILENT''
-        else
-          ''$WINE "$installer" /SP-''
-      }; then
-        wineserver -w || true
-        fail "The Fallout 3 installer exited with a failure status."
+      EXTRACT_DIR=$(mktemp -d)
+      if ! ${innoextract}/bin/innoextract --progress --gog -d "$EXTRACT_DIR" "$installer"; then
+        fail "innoextract failed to unpack $installer."
       fi
-      wineserver -w
+
+      mkdir -p "$(dirname "$GAME_DIR")"
+      if [ -d "$GAME_DIR" ]; then
+        rm -rf "$GAME_DIR"
+      fi
+      mv "$EXTRACT_DIR/app" "$GAME_DIR"
 
       if [ ! -f "$GAME_EXE" ] || [ ! -f "$LAUNCHER_EXE" ]; then
-        fail "Install ran but Fallout3.exe or FalloutLauncher.exe is missing from $GAME_DIR."
+        fail "Extraction ran but Fallout3.exe or FalloutLauncher.exe is missing from $GAME_DIR."
       fi
+
+      # Run the bundled MSVC 2005 and DirectX Jun2010 redistributables
+      # non-fatally (Wine ships built-in fallbacks and DXVK handles Direct3D).
+      # Skip tmp/dotNetFx35setup.exe and tmp/dotNet357.cmd (not needed by
+      # GOG's patched xlive.dll build).
+      if [ -f "$EXTRACT_DIR/tmp/MSVC2005/vcredist_x86.exe" ]; then
+        if ! $WINE "$EXTRACT_DIR/tmp/MSVC2005/vcredist_x86.exe" /q; then
+          echo "Warning: MSVC 2005 redistributable install failed; continuing with Wine's built-in runtime." >&2
+        fi
+        wineserver -w
+      fi
+      if [ -f "$EXTRACT_DIR/tmp/directx_Jun2010_redist.exe" ]; then
+        if ! $WINE "$EXTRACT_DIR/tmp/directx_Jun2010_redist.exe" /silent; then
+          echo "Warning: DirectX Jun2010 redistributable install failed; continuing with Wine's built-in DLLs." >&2
+        fi
+        wineserver -w
+      fi
+      cleanup
     fi
+
+    # Reproduce goggame-1454315831.script's Installed Path registry key
+    # (written via .reg import to avoid trailing-backslash argv escaping
+    # issues; FalloutLauncher.exe checks the 32-bit WOW6432Node view).
+    WIN_TEMP="$WINEPREFIX/drive_c/windows/temp"
+    mkdir -p "$WIN_TEMP"
+    printf '%s\r\n' \
+      'Windows Registry Editor Version 5.00' \
+      "" \
+      '[HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Bethesda Softworks\Fallout3]' \
+      '"Installed Path"="C:\\GOG Games\\Fallout 3\\"' \
+      "" \
+      '[HKEY_LOCAL_MACHINE\SOFTWARE\Bethesda Softworks\Fallout3]' \
+      '"Installed Path"="C:\\GOG Games\\Fallout 3\\"' \
+      > "$WIN_TEMP/fallout3-install.reg"
+    $WINE reg import 'C:\windows\temp\fallout3-install.reg'
+    rm -f "$WIN_TEMP/fallout3-install.reg"
+    wineserver -w
   '';
 
   # The launcher creates the game INI files and lets the user choose display
@@ -123,14 +171,16 @@ erosanixLib.mkWindowsAppNoCC rec {
 
   inherit enableVulkan;
 
-  # Fallout 3 keeps its configuration and saves together under Documents.
-  # Keep the host's ~/Documents untouched and persist that game data outside
-  # the cached Wine layer.
+  # Fallout 3 keeps its configuration and saves under Documents and its
+  # plugin/DLC load order (plugins.txt) under AppData/Local (both listed in
+  # goggame-1454315831.script). Keep the host's ~/Documents untouched and
+  # persist both outside the cached Wine layer.
   enabledWineSymlinks = {
     documents = false;
   };
   fileMap = {
     "$HOME/.local/share/fallout-3/user-data" = "drive_c/users/$USER/Documents/My Games/Fallout3";
+    "$HOME/.local/share/fallout-3/local-appdata" = "drive_c/users/$USER/AppData/Local/Fallout3";
   };
 
   inhibitIdle = true;

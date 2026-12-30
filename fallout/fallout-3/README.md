@@ -21,10 +21,14 @@ nix run .#fallout-3
 # or: just fallout-3
 ```
 
-The first launch downloads and installs the game in a cached Wine layer. Game
-settings and saves under `Documents/My Games/Fallout3` persist in
-`~/.local/share/fallout-3/user-data`, independently of Nix rebuilds and store
-GC.
+The first launch downloads (or reads from `FALLOUT_3_INSTALLER_DIR`) and
+extracts the game with `innoextract --gog` into a cached Wine layer, then
+applies the bundled MSVC 2005 / DirectX Jun2010 redistributables and GOG's
+`Installed Path` registry key. Game settings and saves under
+`Documents/My Games/Fallout3` persist in `~/.local/share/fallout-3/user-data`,
+and plugin/DLC load order (`AppData/Local/Fallout3`) persists in
+`~/.local/share/fallout-3/local-appdata`, independently of Nix rebuilds and
+store GC.
 
 ## GOG login and local installers
 
@@ -50,7 +54,11 @@ variables with `just`; `just` requires a `.env` file.
 
 - The package uses GOG's Windows installer only (`--platform windows`); the
   installer is not fetched during `nix build`.
+- The installer is unpacked with `innoextract --gog` instead of running GOG's
+  Inno Setup 5.5.7 wizard under Wine (which aborts in `/VERYSILENT` mode and
+  bundles an unnecessary `.NET 3.5` / `dism` redistributable).
 - The package launches `FalloutLauncher.exe` so the game can create its INI
   files and expose its graphics settings.
-- Saves and INI files are kept together under
-  `~/.local/share/fallout-3/user-data`.
+- Saves and INI files persist under `~/.local/share/fallout-3/user-data`, and
+  plugin/DLC load-order data (`plugins.txt`) persists under
+  `~/.local/share/fallout-3/local-appdata`.
